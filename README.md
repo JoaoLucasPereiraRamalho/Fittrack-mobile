@@ -1,0 +1,99 @@
+# FitTrack Pro — App do atleta
+
+Aplicativo do aluno para ver o treino prescrito, executá-lo sem internet, sincronizar quando houver rede e acompanhar a evolução. As regras de negócio pertencem à API; o app registra fatos e exibe o que o servidor decide.
+
+## Requisitos
+
+- Node.js `24.21.0` (use `nvm use`).
+- pnpm `12.21.0`, gerenciado via Corepack (`corepack enable`).
+- Emulador Android/iOS ou aparelho com o app Expo Go, ou um build de desenvolvimento.
+
+## Executar localmente
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm start
+```
+
+No terminal do Expo, pressione `a` para abrir no emulador Android, `i` no simulador iOS (somente macOS) ou leia o QR code com o aparelho.
+
+## Variáveis de ambiente
+
+| Variável                      | Obrigatória | Descrição                                                                       |
+| ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`         | Sim         | URL base da API, incluindo o prefixo `/v1`.                                     |
+| `EXPO_PUBLIC_DEV_BYPASS_AUTH` | Não         | `true` libera as abas sem sessão durante o desenvolvimento. O padrão é `false`. |
+
+As variáveis `EXPO_PUBLIC_*` são incorporadas ao app e não podem conter segredos. O app não inicia se `EXPO_PUBLIC_API_URL` faltar ou for inválida.
+
+### Apontar para a API local ou de homologação
+
+- **Emulador Android:** a máquina de desenvolvimento é `10.0.2.2`, não `localhost`. Use `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000/v1`.
+- **Simulador iOS:** `http://localhost:3000/v1` funciona.
+- **Aparelho físico:** use o IP da máquina na rede local, por exemplo `http://192.168.0.10:3000/v1`, com aparelho e máquina na mesma rede.
+- **Homologação:** defina `EXPO_PUBLIC_API_URL` com a URL base fornecida pelo ambiente.
+
+Depois de alterar o `.env`, reinicie o Metro com `pnpm start --clear`.
+
+### Bypass de desenvolvimento
+
+Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPASS_AUTH=true`. Sem ele, o app redireciona para o login. Nunca habilite o bypass em builds distribuídos.
+
+## Scripts
+
+| Comando             | Descrição                                                             |
+| ------------------- | --------------------------------------------------------------------- |
+| `pnpm start`        | Inicia o Metro e o Expo.                                              |
+| `pnpm android`      | Inicia e abre no emulador Android.                                    |
+| `pnpm ios`          | Inicia e abre no simulador iOS.                                       |
+| `pnpm lint`         | Executa o ESLint (configuração do Expo, incluindo React Hooks).       |
+| `pnpm typecheck`    | Verifica os tipos TypeScript.                                         |
+| `pnpm test`         | Executa os testes com Jest.                                           |
+| `pnpm check`        | Executa lint, typecheck e testes em sequência.                        |
+| `pnpm format`       | Formata os arquivos com Prettier.                                     |
+| `pnpm api:generate` | Informa que a geração do cliente depende do contrato OpenAPI (FT-68). |
+
+## Link profundo do convite
+
+O esquema do app é `fittrack`. Para abrir um convite no emulador com o app em execução:
+
+```sh
+npx uri-scheme open "fittrack://convite/TOKEN" --android
+npx uri-scheme open "fittrack://convite/TOKEN" --ios
+```
+
+No Expo Go, o endereço usa o prefixo do Expo (`exp://<host>:8081/--/convite/TOKEN`).
+
+## Nova Arquitetura
+
+O projeto usa o Expo SDK 58 (React Native 0.88). A partir do SDK 55, a Nova Arquitetura do React Native fica sempre ativa e não pode ser desligada, conforme o guia oficial do Expo sobre a Nova Arquitetura. Por isso não há `newArchEnabled` na configuração.
+
+## Estrutura e dependências entre pastas
+
+- `app/`: rotas do Expo Router, finas. Grupos `(auth)` (login, cadastro, esqueci a senha, convite) e `(tabs)` (Início, Treinos, Evolução, Conquistas, Perfil).
+- `src/core/`: provedores, configuração de ambiente, sessão e preparação do banco na abertura.
+- `src/api/`: cliente HTTP, erros, configuração do TanStack Query e destino do cliente gerado.
+- `src/db/`: banco local SQLite e executor de migrações numeradas.
+- `src/sync/`: fila de mutações e sincronização (FT-33).
+- `src/features/`: áreas de funcionalidade; uma feature não importa outra.
+- `src/components/ui/`: componentes base, sem dependência de features, API ou banco.
+- `src/components/states/`: estados de carregando, vazio e erro.
+- `src/lib/`: utilitários (gerador de IDs UUID v7, armazenamento seguro).
+- `src/theme/`: tokens do design system com tema claro e escuro do sistema.
+- `src/test/`: setup, simulações de módulos nativos e utilitários de teste.
+
+`app/` importa de `src/features`, `src/components` e `src/core`. `features` pode importar de `components`, `api`, `db`, `sync`, `lib` e `theme`, nunca de outra feature. Só `src/sync` e as funções de repositório de `src/db` escrevem no banco. Telas nunca chamam `fetch` diretamente.
+
+Os provedores e a configuração ficam em `src/core` e não em `src/app` porque o Expo Router usa `src/app` como pasta de rotas quando ela existe.
+
+Os tokens em `src/theme/tokens.ts` usam valores neutros provisórios marcados com `TODO(design)`.
+
+## Dados no aparelho
+
+- Tokens e segredos ficam somente no armazenamento seguro do sistema (Keychain/Keystore), por `src/lib/secure-storage.ts`.
+- O banco local abre e aplica as migrações pendentes antes de exibir as rotas; uma falha mostra a tela de erro com a opção de tentar de novo.
+
+## API e contrato
+
+O cliente HTTP envia `X-App-Version`, `X-Client: mobile` e `Accept-Language`, desembrulha o envelope `{ data }`, converte falhas em `ApiError` e avisa quando a API responde `426 UPDATE_REQUIRED`. Os tipos de resposta de negócio serão fornecidos pelo cliente gerado do OpenAPI.

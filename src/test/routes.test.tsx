@@ -1,0 +1,53 @@
+import { renderRouter, screen } from "expo-router/testing-library";
+import { appEnv } from "@/core/env";
+
+const originalBypass = appEnv.devBypassAuth;
+
+afterEach(() => {
+  appEnv.devBypassAuth = originalBypass;
+});
+
+describe("navegação", () => {
+  it("entra nas abas quando o bypass de desenvolvimento está ativo", async () => {
+    appEnv.devBypassAuth = true;
+    const router = await renderRouter("./app", { initialUrl: "/" });
+
+    expect(router.getPathname()).toBe("/inicio");
+    expect(await screen.findByRole("header", { name: "Início" })).toBeOnTheScreen();
+  });
+
+  it("redireciona para o login sem sessão e sem bypass", async () => {
+    appEnv.devBypassAuth = false;
+    const router = await renderRouter("./app", { initialUrl: "/treinos" });
+
+    expect(router.getPathname()).toBe("/login");
+    expect(await screen.findByRole("header", { name: "Entrar" })).toBeOnTheScreen();
+  });
+
+  it("mostra as cinco abas na ordem definida", async () => {
+    appEnv.devBypassAuth = true;
+    await renderRouter("./app", { initialUrl: "/inicio" });
+
+    const labels = ["Início", "Treinos", "Evolução", "Conquistas", "Perfil"];
+    const tabs = screen
+      .getAllByRole("button")
+      .filter((element) => labels.includes(element.props.accessibilityLabel));
+    expect(tabs.map((tab) => tab.props.accessibilityLabel)).toEqual(labels);
+  });
+
+  it("abre o convite pelo link com o token", async () => {
+    appEnv.devBypassAuth = false;
+    const router = await renderRouter("./app", { initialUrl: "/convite/abc123" });
+
+    expect(router.getPathname()).toBe("/convite/abc123");
+    expect(await screen.findByText("Código do convite: abc123")).toBeOnTheScreen();
+  });
+
+  it("mostra a tela de não encontrado", async () => {
+    await renderRouter("./app", { initialUrl: "/endereco-inexistente" });
+
+    expect(
+      await screen.findByRole("header", { name: "Página não encontrada" }),
+    ).toBeOnTheScreen();
+  });
+});

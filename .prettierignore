@@ -1,0 +1,9 @@
+node_modules
+coverage
+.expo
+dist
+ios
+android
+docs/sprints
+pnpm-lock.yaml
+src/api/generated
