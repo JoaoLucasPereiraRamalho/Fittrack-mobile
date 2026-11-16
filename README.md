@@ -8,15 +8,35 @@ Aplicativo do aluno para ver o treino prescrito, executá-lo sem internet, sincr
 - pnpm `12.21.0`, gerenciado via Corepack (`corepack enable`).
 - Emulador Android/iOS ou aparelho com o app Expo Go, ou um build de desenvolvimento.
 
-## Executar localmente
+## Ambiente local
 
-```sh
-pnpm install
-cp .env.example .env
-pnpm start
-```
+1. Suba a API seguindo a seção "Ambiente local" do README do `fittrack-api` (`pnpm dev` lá sobe banco, armazenamento e API na porta `3000`). Para usar a API de homologação, pule este passo.
+2. Instale e configure o app:
 
-No terminal do Expo, pressione `a` para abrir no emulador Android, `i` no simulador iOS (somente macOS) ou leia o QR code com o aparelho.
+   ```sh
+   corepack enable
+   pnpm install
+   cp .env.example .env
+   ```
+
+3. Escolha a API em `EXPO_PUBLIC_API_URL` no `.env`, conforme onde o app roda:
+
+   | Onde o app roda  | `EXPO_PUBLIC_API_URL`                                               |
+   | ---------------- | ------------------------------------------------------------------- |
+   | Emulador Android | `http://10.0.2.2:3000/v1` (a máquina não é `localhost` no emulador) |
+   | Simulador iOS    | `http://localhost:3000/v1`                                          |
+   | Aparelho físico  | `http://<IP da máquina na rede>:3000/v1`, na mesma rede             |
+   | Homologação      | URL base de homologação, incluindo `/v1`                            |
+
+4. Inicie o app:
+
+   ```sh
+   pnpm dev
+   ```
+
+No terminal do Expo, pressione `a` para abrir no emulador Android, `i` no simulador iOS (somente macOS) ou leia o QR code com o aparelho. O valor de `EXPO_PUBLIC_*` entra no bundle: depois de alterar o `.env`, reinicie com `pnpm dev --clear`.
+
+No Windows com WSL 2, o aparelho físico não alcança portas abertas dentro do WSL pela rede local no modo de rede padrão. Ative `networkingMode=mirrored` no `.wslconfig` ou rode o Expo com `pnpm dev --tunnel` e aponte a API para um endereço acessível pelo aparelho.
 
 ## Variáveis de ambiente
 
@@ -27,15 +47,6 @@ No terminal do Expo, pressione `a` para abrir no emulador Android, `i` no simula
 
 As variáveis `EXPO_PUBLIC_*` são incorporadas ao app e não podem conter segredos. O app não inicia se `EXPO_PUBLIC_API_URL` faltar ou for inválida.
 
-### Apontar para a API local ou de homologação
-
-- **Emulador Android:** a máquina de desenvolvimento é `10.0.2.2`, não `localhost`. Use `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000/v1`.
-- **Simulador iOS:** `http://localhost:3000/v1` funciona.
-- **Aparelho físico:** use o IP da máquina na rede local, por exemplo `http://192.168.0.10:3000/v1`, com aparelho e máquina na mesma rede.
-- **Homologação:** defina `EXPO_PUBLIC_API_URL` com a URL base fornecida pelo ambiente.
-
-Depois de alterar o `.env`, reinicie o Metro com `pnpm start --clear`.
-
 ### Bypass de desenvolvimento
 
 Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPASS_AUTH=true`. Sem ele, o app redireciona para o login. Nunca habilite o bypass em builds distribuídos.
@@ -44,6 +55,7 @@ Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPA
 
 | Comando             | Descrição                                                             |
 | ------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`          | Inicia o Metro e o Expo (o mesmo que `pnpm start`).                   |
 | `pnpm start`        | Inicia o Metro e o Expo.                                              |
 | `pnpm android`      | Inicia e abre no emulador Android.                                    |
 | `pnpm ios`          | Inicia e abre no simulador iOS.                                       |
