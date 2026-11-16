@@ -26,6 +26,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm prettier --check .
       - run: pnpm typecheck
       - run: pnpm test --ci
       # FT-68: teste de contrato com o backend.
