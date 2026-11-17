@@ -20,6 +20,8 @@
     "api:generate": "node -e \"console.log('OpenAPI ainda não configurado. Implementação prevista para FT-68.')\""
   },
   "dependencies": {
+    "@op-engineering/op-sqlite": "18.2.5",
+    "@powersync/react-native": "2.4.1",
     "@react-native-community/netinfo": "12.0.1",
     "@tanstack/react-query": "5.107.1",
     "expo": "~58.0.25",

@@ -17,6 +17,11 @@ export default function WorkoutsScreen() {
         onPress={() => router.push("/spike-sync")}
         variant="secondary"
       />
+      <Button
+        label="Abrir spike do PowerSync"
+        onPress={() => router.push("/spike-powersync")}
+        variant="secondary"
+      />
     </Screen>
   );
 }

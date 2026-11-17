@@ -44,6 +44,7 @@ No Windows com WSL 2, o aparelho físico não alcança portas abertas dentro do 
 | ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_API_URL`         | Sim         | URL base da API, incluindo o prefixo `/v1`.                                     |
 | `EXPO_PUBLIC_DEV_BYPASS_AUTH` | Não         | `true` libera as abas sem sessão durante o desenvolvimento. O padrão é `false`. |
+| `EXPO_PUBLIC_POWERSYNC_URL`   | Não         | Spike FT-5: endereço do serviço PowerSync (`http://10.0.2.2:8080` no emulador). |
 
 As variáveis `EXPO_PUBLIC_*` são incorporadas ao app e não podem conter segredos. O app não inicia se `EXPO_PUBLIC_API_URL` faltar ou for inválida.
 
