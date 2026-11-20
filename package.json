@@ -11,6 +11,7 @@
     "dev": "expo start",
     "start": "expo start",
     "android": "expo start --android",
+    "android:release": "expo run:android --variant release",
     "ios": "expo start --ios",
     "lint": "expo lint --max-warnings=0",
     "typecheck": "tsc --noEmit",
