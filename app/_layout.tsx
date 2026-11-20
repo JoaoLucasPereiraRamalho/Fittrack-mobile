@@ -1,9 +1,13 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { DatabaseGate } from "@/core/DatabaseGate";
+import { startErrorTracking, wrapRoot } from "@/core/error-tracking";
 import { AppProviders } from "@/core/providers";
 
-export default function RootLayout() {
+// Antes da primeira renderização, para capturar também falhas na abertura.
+startErrorTracking();
+
+function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style="auto" />
@@ -13,3 +17,5 @@ export default function RootLayout() {
     </AppProviders>
   );
 }
+
+export default wrapRoot(RootLayout);

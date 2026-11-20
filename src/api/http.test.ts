@@ -1,6 +1,15 @@
 import { ApiError } from "@/api/errors";
 import { apiRequest } from "@/api/http";
 import { onUpdateRequired } from "@/api/update-required";
+import { reportError } from "@/lib/error-tracking";
+
+jest.mock("@/lib/error-tracking", () => ({ reportError: jest.fn() }));
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+beforeEach(() => {
+  jest.mocked(reportError).mockClear();
+});
 
 function mockFetch(
   status: number,
@@ -50,6 +59,53 @@ describe("cliente HTTP", () => {
     expect(headers.get("X-App-Version")).toEqual(expect.any(String));
     expect(headers.get("X-Client")).toBe("mobile");
     expect(headers.get("Authorization")).toBe("Bearer tok");
+    expect(headers.get("X-Request-Id")).toMatch(UUID);
+  });
+
+  it("envia um X-Request-Id novo em cada chamada", async () => {
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response(JSON.stringify({ data: {} })));
+
+    await apiRequest("/health");
+    await apiRequest("/health");
+
+    const ids = fetchSpy.mock.calls.map(([, init]) =>
+      new Headers(init?.headers).get("X-Request-Id"),
+    );
+    expect(ids[0]).toMatch(UUID);
+    expect(ids[1]).toMatch(UUID);
+    expect(ids[0]).not.toBe(ids[1]);
+  });
+
+  it("reporta 5xx ao serviço de erros com o requestId da resposta", async () => {
+    mockFetch(
+      500,
+      {
+        error: { code: "INTERNAL_ERROR", message: "Erro interno.", traceId: "req-500" },
+      },
+      { "X-Request-Id": "req-500" },
+    );
+
+    const error = await captureError(apiRequest("/me"));
+
+    expect(error.traceId).toBe("req-500");
+    expect(reportError).toHaveBeenCalledWith(error, {
+      requestId: "req-500",
+      status: 500,
+      code: "INTERNAL_ERROR",
+    });
+  });
+
+  it("não reporta erro esperado (4xx) nem falta de rede", async () => {
+    mockFetch(404, { error: { code: "NOT_FOUND", message: "Não encontrado." } });
+    await captureError(apiRequest("/me"));
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new TypeError("Network request failed"));
+    await captureError(apiRequest("/me"));
+
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it("devolve a página das listas por cursor", async () => {
@@ -127,7 +183,11 @@ describe("cliente HTTP", () => {
 
     await expect(
       apiRequest("/me/notifications/1/read", { method: "POST" }),
-    ).resolves.toEqual({ data: undefined, page: null, requestId: null });
+    ).resolves.toEqual({
+      data: undefined,
+      page: null,
+      requestId: expect.stringMatching(UUID),
+    });
   });
 
   it("rejeita resposta de sucesso fora do envelope", async () => {
@@ -136,6 +196,10 @@ describe("cliente HTTP", () => {
     const error = await captureError(apiRequest("/health"));
 
     expect(error.code).toBe("INVALID_API_RESPONSE");
+    expect(reportError).toHaveBeenCalledWith(
+      error,
+      expect.objectContaining({ code: "INVALID_API_RESPONSE" }),
+    );
   });
 
   it("converte falha de rede em NETWORK_ERROR", async () => {
@@ -147,5 +211,7 @@ describe("cliente HTTP", () => {
 
     expect(error.code).toBe("NETWORK_ERROR");
     expect(error.status).toBe(0);
+    const sent = new Headers(jest.mocked(globalThis.fetch).mock.calls[0]?.[1]?.headers);
+    expect(error.requestId).toBe(sent.get("X-Request-Id"));
   });
 });

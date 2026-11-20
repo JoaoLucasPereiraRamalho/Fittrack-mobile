@@ -66,11 +66,13 @@ export class ApiError extends Error {
     });
   }
 
-  static network(cause: unknown): ApiError {
+  static network(cause: unknown, requestId: string | null = null): ApiError {
     const error = new ApiError({
       status: 0,
       code: "NETWORK_ERROR",
       message: "Sem conexão com o servidor.",
+      requestId,
+      traceId: requestId,
     });
     error.cause = cause;
     return error;

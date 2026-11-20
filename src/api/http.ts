@@ -1,4 +1,6 @@
 import { appEnv } from "@/core/env";
+import { reportError } from "@/lib/error-tracking";
+import { newId } from "@/lib/ids";
 import { ApiError } from "./errors";
 import { emitUpdateRequired } from "./update-required";
 
@@ -37,6 +39,9 @@ export async function apiRequest<T>(
   requestHeaders.set("Accept-Language", "pt-BR");
   requestHeaders.set("X-Client", "mobile");
   requestHeaders.set("X-App-Version", appEnv.appVersion);
+  // Gerado aqui para que até uma falha sem resposta tenha o id que a API usaria no log.
+  const sentRequestId = newId();
+  requestHeaders.set("X-Request-Id", sentRequestId);
 
   if (body !== undefined) {
     requestHeaders.set("Content-Type", "application/json");
@@ -54,10 +59,10 @@ export async function apiRequest<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
-    throw ApiError.network(cause);
+    throw ApiError.network(cause, sentRequestId);
   }
 
-  const requestId = response.headers.get("X-Request-Id");
+  const requestId = response.headers.get("X-Request-Id") ?? sentRequestId;
 
   if (response.status === 204) {
     return { data: undefined as T, page: null, requestId };
@@ -68,14 +73,16 @@ export async function apiRequest<T>(
     payload = await response.json();
   } catch {
     if (!response.ok) {
-      throw ApiError.fromResponse(
-        response.status,
-        null,
-        requestId,
-        response.headers.get("Retry-After"),
+      throw reported(
+        ApiError.fromResponse(
+          response.status,
+          null,
+          requestId,
+          response.headers.get("Retry-After"),
+        ),
       );
     }
-    throw ApiError.invalidResponse(response.status, requestId);
+    throw reported(ApiError.invalidResponse(response.status, requestId));
   }
 
   if (!response.ok) {
@@ -92,11 +99,11 @@ export async function apiRequest<T>(
       // TODO(auth): renovar a sessão uma vez e repetir a requisição no FT-14.
       void _refreshSession;
     }
-    throw apiError;
+    throw reported(apiError);
   }
 
   if (!isRecord(payload) || !("data" in payload)) {
-    throw ApiError.invalidResponse(response.status, requestId);
+    throw reported(ApiError.invalidResponse(response.status, requestId));
   }
 
   return {
@@ -104,6 +111,21 @@ export async function apiRequest<T>(
     page: isPage(payload.page) ? payload.page : null,
     requestId,
   };
+}
+
+/**
+ * Falha do servidor (5xx) ou resposta fora do contrato vai para o serviço de erros com o
+ * requestId. 4xx e falta de rede são situações esperadas e ficam só na tela.
+ */
+function reported(error: ApiError): ApiError {
+  if (error.status >= 500 || error.code === "INVALID_API_RESPONSE") {
+    reportError(error, {
+      requestId: error.requestId,
+      status: error.status,
+      code: error.code,
+    });
+  }
+  return error;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

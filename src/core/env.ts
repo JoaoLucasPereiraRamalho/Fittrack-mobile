@@ -1,6 +1,9 @@
 import Constants from "expo-constants";
 import { z } from "zod";
 
+const emptyAsUndefined = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 const environmentSchema = z.object({
   EXPO_PUBLIC_API_URL: z
     .url(
@@ -11,11 +14,19 @@ const environmentSchema = z.object({
     .enum(["true", "false"])
     .optional()
     .transform((value) => value === "true"),
+  // O DSN do Sentry é público por desenho (só permite enviar eventos); vazio desliga o envio.
+  EXPO_PUBLIC_SENTRY_DSN: emptyAsUndefined(
+    z.url("EXPO_PUBLIC_SENTRY_DSN deve ser a URL do DSN do projeto no Sentry"),
+  ),
+  EXPO_PUBLIC_SENTRY_ENVIRONMENT: emptyAsUndefined(z.string().max(64)),
 });
 
 export interface AppEnv {
   apiUrl: string;
   devBypassAuth: boolean;
+  sentryDsn: string | undefined;
+  /** Ambiente mostrado no Sentry; sem valor, development no modo de desenvolvimento e production no build. */
+  sentryEnvironment: string | undefined;
   appVersion: string;
 }
 
@@ -34,6 +45,8 @@ export function parseEnv(
   return {
     apiUrl: parsed.data.EXPO_PUBLIC_API_URL,
     devBypassAuth: parsed.data.EXPO_PUBLIC_DEV_BYPASS_AUTH,
+    sentryDsn: parsed.data.EXPO_PUBLIC_SENTRY_DSN,
+    sentryEnvironment: parsed.data.EXPO_PUBLIC_SENTRY_ENVIRONMENT,
   };
 }
 
@@ -42,6 +55,8 @@ export const appEnv: AppEnv = {
   ...parseEnv({
     EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
     EXPO_PUBLIC_DEV_BYPASS_AUTH: process.env.EXPO_PUBLIC_DEV_BYPASS_AUTH,
+    EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    EXPO_PUBLIC_SENTRY_ENVIRONMENT: process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT,
   }),
   appVersion: Constants.expoConfig?.version ?? "0.0.0",
 };

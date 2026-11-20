@@ -32,3 +32,14 @@ jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
+
+jest.mock("@sentry/react-native", () => {
+  const scope = { setTag: jest.fn(), setUser: jest.fn() };
+  return {
+    init: jest.fn(),
+    wrap: (component: unknown) => component,
+    withScope: jest.fn((callback: (value: typeof scope) => void) => callback(scope)),
+    captureException: jest.fn(),
+    __scope: scope,
+  };
+});

@@ -40,12 +40,20 @@ No Windows com WSL 2, o aparelho físico não alcança portas abertas dentro do 
 
 ## Variáveis de ambiente
 
-| Variável                      | Obrigatória | Descrição                                                                       |
-| ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL`         | Sim         | URL base da API, incluindo o prefixo `/v1`.                                     |
-| `EXPO_PUBLIC_DEV_BYPASS_AUTH` | Não         | `true` libera as abas sem sessão durante o desenvolvimento. O padrão é `false`. |
+| Variável                         | Obrigatória | Descrição                                                                                                                  |
+| -------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`            | Sim         | URL base da API, incluindo o prefixo `/v1`.                                                                                |
+| `EXPO_PUBLIC_DEV_BYPASS_AUTH`    | Não         | `true` libera as abas sem sessão durante o desenvolvimento. O padrão é `false`.                                            |
+| `EXPO_PUBLIC_SENTRY_DSN`         | Não         | DSN do projeto no Sentry. Vazio desliga o rastreamento de erros.                                                           |
+| `EXPO_PUBLIC_SENTRY_ENVIRONMENT` | Não         | Ambiente mostrado no Sentry (ex.: `staging`). O padrão é `development` no modo de desenvolvimento e `production` no build. |
 
-As variáveis `EXPO_PUBLIC_*` são incorporadas ao app e não podem conter segredos. O app não inicia se `EXPO_PUBLIC_API_URL` faltar ou for inválida.
+As variáveis `EXPO_PUBLIC_*` são incorporadas ao app e não podem conter segredos. O app não inicia se `EXPO_PUBLIC_API_URL` faltar ou for inválida. O DSN do Sentry pode ficar no bundle: ele só permite enviar eventos.
+
+### Rastreamento de erros
+
+Com `EXPO_PUBLIC_SENTRY_DSN` definido, vão para o Sentry: falhas não tratadas e de renderização, e respostas `5xx` ou fora do formato da API, com a tag `requestId`. Cada chamada à API envia um `X-Request-Id` gerado no app, que a API reaproveita, então o mesmo id aparece no Sentry do app, no da API e nos logs. Erros `4xx` e falta de rede não são enviados. Antes do envio saem e-mails, cabeçalhos, corpo, query das URLs, token do convite e os campos sensíveis; do usuário vai só o id.
+
+O plugin do Sentry está com o envio automático de source maps desligado (`disableAutoUpload`), então o build não depende de token. Sem source maps, a stack trace do build de release aparece minificada.
 
 ### Bypass de desenvolvimento
 

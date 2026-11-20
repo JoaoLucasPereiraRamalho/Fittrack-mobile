@@ -22,6 +22,8 @@ const config: ExpoConfig = {
     "expo-sqlite",
     "expo-secure-store",
     "expo-localization",
+    // Envio de source maps desligado até o projeto do Sentry existir; o build não depende de token.
+    ["@sentry/react-native", { disableAutoUpload: true }],
   ],
   experiments: {
     typedRoutes: true,
