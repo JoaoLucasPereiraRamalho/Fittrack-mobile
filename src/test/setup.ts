@@ -43,3 +43,19 @@ jest.mock("@sentry/react-native", () => {
     __scope: scope,
   };
 });
+
+jest.mock("expo-video", () => {
+  const { createElement } = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  return {
+    useVideoPlayer: jest.fn(() => ({})),
+    VideoView: (props: Record<string, unknown>) =>
+      createElement(View, { ...props, testID: "video-view" }),
+  };
+});
+
+jest.mock("expo-image", () => {
+  const { createElement } = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  return { Image: (props: Record<string, unknown>) => createElement(View, props) };
+});
