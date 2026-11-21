@@ -149,7 +149,8 @@ async function postRefresh(refreshToken: string): Promise<RefreshResult> {
   }
 }
 
-// TODO(contrato): trocar pelo tipo gerado do OpenAPI (FT-68).
+// Conferido em tempo de execução porque o refresh não passa pelo cliente gerado: ele é chamado
+// de dentro da própria instância HTTP quando a API pede renovação.
 function readTokens(payload: unknown): IssuedTokens | null {
   if (typeof payload !== "object" || payload === null || !("data" in payload))
     return null;

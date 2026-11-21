@@ -42,7 +42,7 @@ export class ApiError extends Error {
     requestId: string | null = null,
     retryAfter: string | null = null,
   ): ApiError {
-    // TODO(contrato): validar o envelope de erro com o tipo gerado do OpenAPI.
+    // O envelope de erro é o mesmo em todas as rotas; o cliente gerado só tipa as respostas 2xx.
     const body = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
 
     return new ApiError({

@@ -1,4 +1,6 @@
 allowBuilds:
+  # Usado pelo orval para carregar orval.config.ts; o script só confere o binário da plataforma.
+  esbuild: true
   "@parcel/watcher": false
   "@sentry/cli": false
 nodeLinker: hoisted

@@ -61,18 +61,18 @@ Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPA
 
 ## Scripts
 
-| Comando             | Descrição                                                             |
-| ------------------- | --------------------------------------------------------------------- |
-| `pnpm dev`          | Inicia o Metro e o Expo (o mesmo que `pnpm start`).                   |
-| `pnpm start`        | Inicia o Metro e o Expo.                                              |
-| `pnpm android`      | Inicia e abre no emulador Android.                                    |
-| `pnpm ios`          | Inicia e abre no simulador iOS.                                       |
-| `pnpm lint`         | Executa o ESLint (configuração do Expo, incluindo React Hooks).       |
-| `pnpm typecheck`    | Verifica os tipos TypeScript.                                         |
-| `pnpm test`         | Executa os testes com Jest.                                           |
-| `pnpm check`        | Executa lint, typecheck e testes em sequência.                        |
-| `pnpm format`       | Formata os arquivos com Prettier.                                     |
-| `pnpm api:generate` | Informa que a geração do cliente depende do contrato OpenAPI (FT-68). |
+| Comando             | Descrição                                                                 |
+| ------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`          | Inicia o Metro e o Expo (o mesmo que `pnpm start`).                       |
+| `pnpm start`        | Inicia o Metro e o Expo.                                                  |
+| `pnpm android`      | Inicia e abre no emulador Android.                                        |
+| `pnpm ios`          | Inicia e abre no simulador iOS.                                           |
+| `pnpm lint`         | Executa o ESLint (configuração do Expo, incluindo React Hooks).           |
+| `pnpm typecheck`    | Verifica os tipos TypeScript.                                             |
+| `pnpm test`         | Executa os testes com Jest.                                               |
+| `pnpm check`        | Executa lint, typecheck e testes em sequência.                            |
+| `pnpm format`       | Formata os arquivos com Prettier.                                         |
+| `pnpm api:generate` | Gera o cliente tipado em `src/api/generated/` a partir do `openapi.json`. |
 
 ## Link profundo do convite
 
@@ -116,4 +116,14 @@ Os tokens em `src/theme/tokens.ts` usam valores neutros provisórios marcados co
 
 ## API e contrato
 
-O cliente HTTP envia `X-App-Version`, `X-Client: mobile` e `Accept-Language`, desembrulha o envelope `{ data }`, converte falhas em `ApiError` e avisa quando a API responde `426 UPDATE_REQUIRED`. Os tipos de resposta de negócio serão fornecidos pelo cliente gerado do OpenAPI.
+As chamadas à API usam o cliente gerado com [orval](https://orval.dev) a partir do `openapi.json` publicado nas releases do backend: uma função tipada por rota em `src/api/generated/fittrack.ts` (não editar à mão; telas nunca chamam `fetch`). Todas passam pela instância única `apiFetch` (`src/api/http.ts`), que envia `X-App-Version`, `X-Client: mobile`, `Accept-Language`, `X-Request-Id` e o access token, renova a sessão quando a API responde `TOKEN_EXPIRED`, converte falhas em `ApiError` e avisa quando a API responde `426 UPDATE_REQUIRED`.
+
+Só os corpos de sucesso são tipados; o envelope de erro é o mesmo em todas as rotas e é lido pelo `code`. As rotas do contrato vêm com `/v1`, que o gerador remove porque a versão já está em `EXPO_PUBLIC_API_URL`.
+
+```bash
+pnpm api:generate                                      # última release do backend
+OPENAPI_VERSION=v0.2.0 pnpm api:generate               # release específica
+OPENAPI_SOURCE=../fittrack-api/openapi.json pnpm api:generate  # arquivo local ou outra URL
+```
+
+O cliente gerado é versionado. Depois de gerar, rode `pnpm typecheck`: se o app usa um campo ou rota que mudou no contrato, o erro aparece aqui.

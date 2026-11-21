@@ -1,5 +1,11 @@
 import { ApiError } from "@/api/errors";
-import { apiRequest } from "@/api/http";
+import {
+  configGet,
+  healthCheck,
+  invitesList,
+  studentRegistrationRegister,
+} from "@/api/generated/fittrack";
+import { apiFetch } from "@/api/http";
 import { startSession } from "@/api/session";
 import { onUpdateRequired } from "@/api/update-required";
 import { reportError } from "@/lib/error-tracking";
@@ -49,13 +55,9 @@ describe("cliente HTTP", () => {
       { accessToken: "tok", refreshToken: "rt" },
       { id: "u", name: null, role: "STUDENT" },
     );
-    const response = await apiRequest<{ status: string }>("/health", { auth: true });
+    const response = await apiFetch<{ data: { status: string } }>("/health");
 
-    expect(response).toEqual({
-      data: { status: "ok" },
-      page: null,
-      requestId: "req-1",
-    });
+    expect(response).toEqual({ data: { status: "ok" } });
     const [url, init] = fetchSpy.mock.calls[0] ?? [];
     expect(url).toBe("http://localhost:3000/v1/health");
     const headers = new Headers(init?.headers);
@@ -70,8 +72,8 @@ describe("cliente HTTP", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () => new Response(JSON.stringify({ data: {} })));
 
-    await apiRequest("/health");
-    await apiRequest("/health");
+    await apiFetch("/health");
+    await apiFetch("/health");
 
     const ids = fetchSpy.mock.calls.map(([, init]) =>
       new Headers(init?.headers).get("X-Request-Id"),
@@ -90,7 +92,7 @@ describe("cliente HTTP", () => {
       { "X-Request-Id": "req-500" },
     );
 
-    const error = await captureError(apiRequest("/me"));
+    const error = await captureError(apiFetch("/me"));
 
     expect(error.traceId).toBe("req-500");
     expect(reportError).toHaveBeenCalledWith(error, {
@@ -102,34 +104,61 @@ describe("cliente HTTP", () => {
 
   it("não reporta erro esperado (4xx) nem falta de rede", async () => {
     mockFetch(404, { error: { code: "NOT_FOUND", message: "Não encontrado." } });
-    await captureError(apiRequest("/me"));
+    await captureError(apiFetch("/me"));
     jest
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new TypeError("Network request failed"));
-    await captureError(apiRequest("/me"));
+    await captureError(apiFetch("/me"));
 
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it("chama /config pelo cliente gerado, com tipos", async () => {
+    const fetchSpy = mockFetch(200, {
+      data: {
+        weeklyGoalDays: 3,
+        validDayMinCompletedSetsPercent: 60,
+        validDayMinDurationMinutes: 20,
+        sessionEditWindowHours: 48,
+        inviteExpiresInDays: 7,
+        minAppVersion: "0.1.0",
+      },
+    });
+
+    const { data } = await configGet();
+
+    expect(data.minAppVersion).toBe("0.1.0");
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe("http://localhost:3000/v1/config");
+    expect(
+      new Headers(fetchSpy.mock.calls[0]?.[1]?.headers).get("X-App-Version"),
+    ).toEqual(expect.any(String));
+  });
+
   it("devolve a página das listas por cursor", async () => {
     mockFetch(200, {
-      data: [{ id: "1" }],
+      data: [],
       page: { limit: 20, nextCursor: "abc", hasMore: true },
     });
 
-    const response = await apiRequest<{ id: string }[]>("/me/sessions");
+    const response = await invitesList({ limit: 20 });
 
     expect(response.page).toEqual({ limit: 20, nextCursor: "abc", hasMore: true });
   });
 
-  it("envia o corpo como JSON com POST por padrão", async () => {
-    const fetchSpy = mockFetch(201, { data: { id: "1" } });
+  it("envia o corpo do cliente gerado como JSON", async () => {
+    const fetchSpy = mockFetch(201, { data: { userId: "u1" } });
 
-    await apiRequest("/auth/login", { body: { email: "a@b.c" } });
+    await studentRegistrationRegister({
+      name: "Ana",
+      email: "a@b.c",
+      password: "senha1234",
+      timezone: "America/Sao_Paulo",
+      acceptedTerms: true,
+    });
 
     const init = fetchSpy.mock.calls[0]?.[1];
     expect(init?.method).toBe("POST");
-    expect(init?.body).toBe(JSON.stringify({ email: "a@b.c" }));
+    expect(init?.body).toContain('"email":"a@b.c"');
     expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
   });
 
@@ -142,7 +171,9 @@ describe("cliente HTTP", () => {
       },
     });
 
-    const error = await captureError(apiRequest("/auth/login", { body: {} }));
+    const error = await captureError(
+      apiFetch("/auth/login", { method: "POST", body: "{}" }),
+    );
 
     expect(error.code).toBe("VALIDATION_ERROR");
     expect(error.getFieldErrors()).toEqual({ email: ["E-mail inválido."] });
@@ -155,7 +186,9 @@ describe("cliente HTTP", () => {
       { "Retry-After": "15" },
     );
 
-    const error = await captureError(apiRequest("/auth/login", { body: {} }));
+    const error = await captureError(
+      apiFetch("/auth/login", { method: "POST", body: "{}" }),
+    );
 
     expect(error.status).toBe(429);
     expect(error.retryAfterSeconds).toBe(15);
@@ -172,7 +205,7 @@ describe("cliente HTTP", () => {
       },
     });
 
-    const error = await captureError(apiRequest("/config"));
+    const error = await captureError(configGet());
     unsubscribe();
 
     expect(error.code).toBe("UPDATE_REQUIRED");
@@ -185,18 +218,14 @@ describe("cliente HTTP", () => {
       .mockResolvedValue(new Response(null, { status: 204 }));
 
     await expect(
-      apiRequest("/me/notifications/1/read", { method: "POST" }),
-    ).resolves.toEqual({
-      data: undefined,
-      page: null,
-      requestId: expect.stringMatching(UUID),
-    });
+      apiFetch("/me/notifications/1/read", { method: "POST" }),
+    ).resolves.toBeUndefined();
   });
 
   it("rejeita resposta de sucesso fora do envelope", async () => {
     mockFetch(200, { status: "ok" });
 
-    const error = await captureError(apiRequest("/health"));
+    const error = await captureError(healthCheck());
 
     expect(error.code).toBe("INVALID_API_RESPONSE");
     expect(reportError).toHaveBeenCalledWith(
@@ -210,7 +239,7 @@ describe("cliente HTTP", () => {
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new TypeError("Network request failed"));
 
-    const error = await captureError(apiRequest("/health"));
+    const error = await captureError(healthCheck());
 
     expect(error.code).toBe("NETWORK_ERROR");
     expect(error.status).toBe(0);

@@ -5,96 +5,72 @@ import { ApiError } from "./errors";
 import { getAccessToken, refreshAccessToken } from "./session";
 import { emitUpdateRequired } from "./update-required";
 
-export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
-  body?: unknown;
-  /** Rota autenticada: manda o access token da sessão e, no 401, renova uma vez e repete. */
-  auth?: boolean;
-}
+// 401 que pede renovação (API.md, seção 10). INVALID_CREDENTIALS é do login e não renova.
+const SESSION_ERRORS = new Set(["TOKEN_EXPIRED", "UNAUTHENTICATED"]);
 
-// TODO(contrato): trocar pelo tipo de página do cliente gerado a partir do OpenAPI.
-export interface ApiPage {
-  limit: number;
-  nextCursor: string | null;
-  hasMore: boolean;
-}
-
-export interface ApiResponse<T> {
-  data: T;
-  page: ApiPage | null;
-  requestId: string | null;
-}
-
-export async function apiRequest<T>(
-  path: string,
-  options: ApiRequestOptions = {},
-): Promise<ApiResponse<T>> {
-  const { auth, ...request } = options;
-  if (!auth) return send<T>(path, request, null);
+/**
+ * Instância HTTP única, usada por todas as funções de `src/api/generated/` (mutator do orval).
+ * Manda `X-Client`, `X-App-Version`, `X-Request-Id` e o access token da sessão; se a API disser
+ * que o token venceu, renova uma vez e repete. Devolve o corpo como está no contrato
+ * (`{ data }` ou `{ data, page }`) e transforma o envelope de erro em `ApiError`; o `426
+ * UPDATE_REQUIRED` também avisa quem escuta `onUpdateRequired`.
+ */
+export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const ownToken = new Headers(init.headers).has("Authorization");
+  const token = ownToken ? null : getAccessToken();
   try {
-    return await send<T>(path, request, getAccessToken());
+    return await send<T>(url, init, token);
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    if (!token || !(error instanceof ApiError) || !SESSION_ERRORS.has(error.code))
+      throw error;
     const renewed = await refreshAccessToken();
     if (!renewed) throw error;
-    return send<T>(path, request, renewed);
+    return send<T>(url, init, renewed);
   }
 }
 
 async function send<T>(
-  path: string,
-  options: Omit<ApiRequestOptions, "auth">,
+  url: string,
+  init: RequestInit,
   accessToken: string | null,
-): Promise<ApiResponse<T>> {
-  const { body, headers, ...requestOptions } = options;
-  const requestHeaders = new Headers(headers);
-  requestHeaders.set("Accept", "application/json");
-  requestHeaders.set("Accept-Language", "pt-BR");
-  requestHeaders.set("X-Client", "mobile");
-  requestHeaders.set("X-App-Version", appEnv.appVersion);
+): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Accept-Language", "pt-BR");
+  headers.set("X-Client", "mobile");
+  headers.set("X-App-Version", appEnv.appVersion);
   // Gerado aqui para que até uma falha sem resposta tenha o id que a API usaria no log.
   const sentRequestId = newId();
-  requestHeaders.set("X-Request-Id", sentRequestId);
-
-  if (body !== undefined) {
-    requestHeaders.set("Content-Type", "application/json");
-  }
-  if (accessToken) {
-    requestHeaders.set("Authorization", `Bearer ${accessToken}`);
-  }
+  headers.set("X-Request-Id", sentRequestId);
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
 
   let response: Response;
   try {
-    response = await fetch(`${appEnv.apiUrl}/${path.replace(/^\/+/, "")}`, {
-      ...requestOptions,
-      method: requestOptions.method ?? (body === undefined ? "GET" : "POST"),
-      headers: requestHeaders,
-      body: body === undefined ? undefined : JSON.stringify(body),
+    response = await fetch(`${appEnv.apiUrl}/${url.replace(/^\/+/, "")}`, {
+      ...init,
+      headers,
     });
   } catch (cause) {
     throw ApiError.network(cause, sentRequestId);
   }
 
   const requestId = response.headers.get("X-Request-Id") ?? sentRequestId;
+  const retryAfter = response.headers.get("Retry-After");
 
   if (response.status === 204) {
-    return { data: undefined as T, page: null, requestId };
+    // Rotas 204 são tipadas como Promise<void> no cliente gerado.
+    return undefined as T;
   }
 
   let payload: unknown;
   try {
     payload = await response.json();
   } catch {
-    if (!response.ok) {
-      throw reported(
-        ApiError.fromResponse(
-          response.status,
-          null,
-          requestId,
-          response.headers.get("Retry-After"),
-        ),
-      );
-    }
-    throw reported(ApiError.invalidResponse(response.status, requestId));
+    throw reported(
+      response.ok
+        ? ApiError.invalidResponse(response.status, requestId)
+        : ApiError.fromResponse(response.status, null, requestId, retryAfter),
+    );
   }
 
   if (!response.ok) {
@@ -102,23 +78,18 @@ async function send<T>(
       response.status,
       payload,
       requestId,
-      response.headers.get("Retry-After"),
+      retryAfter,
     );
     if (apiError.isUpdateRequired) {
       emitUpdateRequired({ minAppVersion: apiError.minAppVersion });
     }
     throw reported(apiError);
   }
-
-  if (!isRecord(payload) || !("data" in payload)) {
+  if (typeof payload !== "object" || payload === null || !("data" in payload)) {
     throw reported(ApiError.invalidResponse(response.status, requestId));
   }
-
-  return {
-    data: payload.data as T,
-    page: isPage(payload.page) ? payload.page : null,
-    requestId,
-  };
+  // O formato de cada rota vem do contrato; o teste de contrato do CI garante que bate.
+  return payload as T;
 }
 
 /**
@@ -134,12 +105,4 @@ function reported(error: ApiError): ApiError {
     });
   }
   return error;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isPage(value: unknown): value is ApiPage {
-  return isRecord(value) && typeof value.hasMore === "boolean";
 }

@@ -1,14 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { getCalendars } from "expo-localization";
-import { apiRequest } from "@/api/http";
+import {
+  authForgotPassword,
+  authLogin,
+  authLogout,
+  studentRegistrationRegister,
+  type AuthLogin200,
+} from "@/api/generated/fittrack";
 import { endSession, startSession } from "@/api/session";
-
-// TODO(contrato): trocar pelos tipos do cliente gerado do OpenAPI (FT-68).
-interface LoginData {
-  accessToken: string;
-  refreshToken: string;
-  user: { id: string; name: string; role: "TRAINER" | "STUDENT" };
-}
 
 export class TrainerOnAppError extends Error {
   constructor() {
@@ -22,17 +21,26 @@ export function detectedTimezone(): string {
   return getCalendars()[0]?.timeZone ?? "America/Sao_Paulo";
 }
 
-async function login(email: string, password: string): Promise<LoginData["user"]> {
-  const { data } = await apiRequest<LoginData>("/auth/login", {
-    body: { email, password },
-  });
+class MissingRefreshTokenError extends Error {
+  constructor() {
+    super("A API não devolveu o refresh token do mobile.");
+    this.name = "MissingRefreshTokenError";
+  }
+}
+
+async function login(
+  email: string,
+  password: string,
+): Promise<AuthLogin200["data"]["user"]> {
+  const { data } = await authLogin({ email, password });
   if (data.user.role !== "STUDENT") {
-    await apiRequest("/auth/logout", {
-      method: "POST",
+    await authLogout({
       headers: { Authorization: `Bearer ${data.accessToken}` },
     }).catch(() => undefined);
     throw new TrainerOnAppError();
   }
+  // Opcional no contrato porque a web o recebe em cookie; com X-Client: mobile vem no corpo.
+  if (!data.refreshToken) throw new MissingRefreshTokenError();
   await startSession(
     { accessToken: data.accessToken, refreshToken: data.refreshToken },
     { id: data.user.id, name: data.user.name, role: data.user.role },
@@ -57,16 +65,14 @@ export function useRegisterStudent() {
       loadUnit: "KG" | "LBS";
       inviteToken?: string;
     }) => {
-      await apiRequest("/auth/register/student", {
-        body: {
-          name: input.name,
-          email: input.email,
-          password: input.password,
-          loadUnit: input.loadUnit,
-          timezone: detectedTimezone(),
-          acceptedTerms: true,
-          ...(input.inviteToken && { inviteToken: input.inviteToken }),
-        },
+      await studentRegistrationRegister({
+        name: input.name,
+        email: input.email,
+        password: input.password,
+        loadUnit: input.loadUnit,
+        timezone: detectedTimezone(),
+        acceptedTerms: true,
+        ...(input.inviteToken && { inviteToken: input.inviteToken }),
       });
       return login(input.email, input.password);
     },
@@ -75,8 +81,7 @@ export function useRegisterStudent() {
 
 export function useForgotPassword() {
   return useMutation({
-    mutationFn: (email: string) =>
-      apiRequest("/auth/forgot-password", { body: { email } }),
+    mutationFn: (email: string) => authForgotPassword({ email }),
   });
 }
 
@@ -85,7 +90,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => {
       try {
-        await apiRequest("/auth/logout", { method: "POST", auth: true });
+        await authLogout();
       } finally {
         await endSession();
       }
