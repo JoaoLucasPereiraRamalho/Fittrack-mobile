@@ -1,3 +1,9 @@
+export {
+  clearAnamnesisDraft,
+  loadAnamnesisDraft,
+  saveAnamnesisDraft,
+  type AnamnesisDraft,
+} from "./anamnesis-draft";
 export { openDatabase, runInTransaction } from "./database";
 export {
   MigrationError,

@@ -415,6 +415,77 @@ export type ExercisesList200 = {
   page: ExercisesList200Page;
 };
 
+export type ExercisesCreateBody = {
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  equipmentKey: string;
+  /**
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  instructions?: string[];
+  mediaFileId?: string | null;
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  muscleGroupKey: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name: string;
+  videoUrl?: string | null;
+};
+
+export type ExercisesCreate201DataEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesCreate201DataMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesCreate201DataScope = typeof ExercisesCreate201DataScope[keyof typeof ExercisesCreate201DataScope];
+
+
+export const ExercisesCreate201DataScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesCreate201Data = {
+  /**
+     * Só em exercício base (RN10)
+     * @nullable
+     */
+  badgeKey: string | null;
+  equipment: ExercisesCreate201DataEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  inUse: boolean;
+  instructions: string[];
+  /** @nullable */
+  mediaType: string | null;
+  /** Mídia enviada, por URL assinada */
+  mediaUrl: string | null;
+  muscleGroup: ExercisesCreate201DataMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesCreate201DataScope;
+  thumbnailUrl: string | null;
+  /** Link externo (YouTube ou Vimeo) */
+  videoUrl: string | null;
+};
+
+export type ExercisesCreate201 = {
+  data: ExercisesCreate201Data;
+};
+
 export type ExercisesDetail200DataAlternativesItemEquipment = {
   /** Chave estável, usada nos filtros (ex.: CHEST) */
   key: string;
@@ -498,6 +569,159 @@ export type ExercisesDetail200Data = {
 
 export type ExercisesDetail200 = {
   data: ExercisesDetail200Data;
+};
+
+export type ExercisesUpdateBody = {
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  equipmentKey?: string;
+  /**
+     * @maxItems 20
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
+  instructions?: string[];
+  mediaFileId?: string | null;
+  /** @pattern ^[A-Z][A-Z0-9_]*$ */
+  muscleGroupKey?: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name?: string;
+  videoUrl?: string | null;
+};
+
+export type ExercisesUpdate200DataEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesUpdate200DataMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesUpdate200DataScope = typeof ExercisesUpdate200DataScope[keyof typeof ExercisesUpdate200DataScope];
+
+
+export const ExercisesUpdate200DataScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesUpdate200Data = {
+  /**
+     * Só em exercício base (RN10)
+     * @nullable
+     */
+  badgeKey: string | null;
+  equipment: ExercisesUpdate200DataEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  inUse: boolean;
+  instructions: string[];
+  /** @nullable */
+  mediaType: string | null;
+  /** Mídia enviada, por URL assinada */
+  mediaUrl: string | null;
+  muscleGroup: ExercisesUpdate200DataMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesUpdate200DataScope;
+  thumbnailUrl: string | null;
+  /** Link externo (YouTube ou Vimeo) */
+  videoUrl: string | null;
+};
+
+export type ExercisesUpdate200 = {
+  data: ExercisesUpdate200Data;
+};
+
+export type ExercisesListAlternatives200DataItemEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesListAlternatives200DataItemMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesListAlternatives200DataItemScope = typeof ExercisesListAlternatives200DataItemScope[keyof typeof ExercisesListAlternatives200DataItemScope];
+
+
+export const ExercisesListAlternatives200DataItemScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesListAlternatives200DataItem = {
+  equipment: ExercisesListAlternatives200DataItemEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: ExercisesListAlternatives200DataItemMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesListAlternatives200DataItemScope;
+};
+
+export type ExercisesListAlternatives200 = {
+  data: ExercisesListAlternatives200DataItem[];
+};
+
+export type ExercisesReplaceAlternativesBody = {
+  /**
+     * @maxItems 10
+     * @items.pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+     */
+  exerciseIds: string[];
+};
+
+export type ExercisesReplaceAlternatives200DataItemEquipment = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+export type ExercisesReplaceAlternatives200DataItemMuscleGroup = {
+  /** Chave estável, usada nos filtros (ex.: CHEST) */
+  key: string;
+  label: string;
+};
+
+/**
+ * BASE é somente leitura
+ */
+export type ExercisesReplaceAlternatives200DataItemScope = typeof ExercisesReplaceAlternatives200DataItemScope[keyof typeof ExercisesReplaceAlternatives200DataItemScope];
+
+
+export const ExercisesReplaceAlternatives200DataItemScope = {
+  BASE: 'BASE',
+  CUSTOM: 'CUSTOM',
+} as const;
+
+export type ExercisesReplaceAlternatives200DataItem = {
+  equipment: ExercisesReplaceAlternatives200DataItemEquipment;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  muscleGroup: ExercisesReplaceAlternatives200DataItemMuscleGroup;
+  name: string;
+  /** BASE é somente leitura */
+  scope: ExercisesReplaceAlternatives200DataItemScope;
+};
+
+export type ExercisesReplaceAlternatives200 = {
+  data: ExercisesReplaceAlternatives200DataItem[];
 };
 
 export type FilesRequestUploadBodyPurpose = typeof FilesRequestUploadBodyPurpose[keyof typeof FilesRequestUploadBodyPurpose];
@@ -773,6 +997,675 @@ export type InviteLookupResolve200Data = {
 
 export type InviteLookupResolve200 = {
   data: InviteLookupResolve200Data;
+};
+
+export type AnamnesisCurrent200DataExperienceLevel = typeof AnamnesisCurrent200DataExperienceLevel[keyof typeof AnamnesisCurrent200DataExperienceLevel] | null;
+
+
+export const AnamnesisCurrent200DataExperienceLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+export type AnamnesisCurrent200DataExperience = {
+  level: AnamnesisCurrent200DataExperienceLevel;
+  yearsTraining: number | null;
+};
+
+export type AnamnesisCurrent200DataHealthCurrentPainsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  area: string;
+  /** @maxLength 500 */
+  description: string;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  severity: number;
+};
+
+export type AnamnesisCurrent200DataHealth = {
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  conditions: string[];
+  /** @maxItems 20 */
+  currentPains: AnamnesisCurrent200DataHealthCurrentPainsItem[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  familyHistory: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  injuries: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  medications: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  restrictions: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  surgeries: string[];
+};
+
+export type AnamnesisCurrent200DataLifestyle = {
+  routine: string | null;
+  sleepHours: number | null;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  supplements: string[];
+  waterLitersPerDay: number | null;
+};
+
+export type AnamnesisCurrent200DataObjective = {
+  desiredFrequencyPerWeek: number | null;
+  goal: string | null;
+};
+
+export type AnamnesisCurrent200DataUpdatedByRole = typeof AnamnesisCurrent200DataUpdatedByRole[keyof typeof AnamnesisCurrent200DataUpdatedByRole];
+
+
+export const AnamnesisCurrent200DataUpdatedByRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type AnamnesisCurrent200DataUpdatedBy = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: AnamnesisCurrent200DataUpdatedByRole;
+};
+
+export type AnamnesisCurrent200Data = {
+  experience: AnamnesisCurrent200DataExperience;
+  health: AnamnesisCurrent200DataHealth;
+  lifestyle: AnamnesisCurrent200DataLifestyle;
+  objective: AnamnesisCurrent200DataObjective;
+  /** Dores atuais, para o destaque */
+  painAlerts: string[];
+  previousTraining: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  updatedBy: AnamnesisCurrent200DataUpdatedBy;
+  /**
+     * Cada salvamento cria uma versão nova
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+} | null;
+
+export type AnamnesisCurrent200 = {
+  data: AnamnesisCurrent200Data;
+};
+
+export type AnamnesisSaveBodyExperienceLevel = typeof AnamnesisSaveBodyExperienceLevel[keyof typeof AnamnesisSaveBodyExperienceLevel] | null;
+
+
+export const AnamnesisSaveBodyExperienceLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+export type AnamnesisSaveBodyExperience = {
+  level?: AnamnesisSaveBodyExperienceLevel;
+  yearsTraining?: number | null;
+};
+
+export type AnamnesisSaveBodyHealthCurrentPainsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  area: string;
+  /** @maxLength 500 */
+  description?: string;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  severity: number;
+};
+
+export type AnamnesisSaveBodyHealth = {
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  conditions?: string[];
+  /** @maxItems 20 */
+  currentPains?: AnamnesisSaveBodyHealthCurrentPainsItem[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  familyHistory?: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  injuries?: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  medications?: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  restrictions?: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  surgeries?: string[];
+};
+
+export type AnamnesisSaveBodyLifestyle = {
+  routine?: string | null;
+  sleepHours?: number | null;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  supplements?: string[];
+  waterLitersPerDay?: number | null;
+};
+
+export type AnamnesisSaveBodyObjective = {
+  desiredFrequencyPerWeek?: number | null;
+  goal?: string | null;
+};
+
+export type AnamnesisSaveBody = {
+  acceptedHealthDataTerms?: boolean;
+  experience?: AnamnesisSaveBodyExperience;
+  health?: AnamnesisSaveBodyHealth;
+  lifestyle?: AnamnesisSaveBodyLifestyle;
+  objective?: AnamnesisSaveBodyObjective;
+  previousTraining?: string | null;
+};
+
+export type AnamnesisSave200DataExperienceLevel = typeof AnamnesisSave200DataExperienceLevel[keyof typeof AnamnesisSave200DataExperienceLevel] | null;
+
+
+export const AnamnesisSave200DataExperienceLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+export type AnamnesisSave200DataExperience = {
+  level: AnamnesisSave200DataExperienceLevel;
+  yearsTraining: number | null;
+};
+
+export type AnamnesisSave200DataHealthCurrentPainsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  area: string;
+  /** @maxLength 500 */
+  description: string;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  severity: number;
+};
+
+export type AnamnesisSave200DataHealth = {
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  conditions: string[];
+  /** @maxItems 20 */
+  currentPains: AnamnesisSave200DataHealthCurrentPainsItem[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  familyHistory: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  injuries: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  medications: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  restrictions: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  surgeries: string[];
+};
+
+export type AnamnesisSave200DataLifestyle = {
+  routine: string | null;
+  sleepHours: number | null;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  supplements: string[];
+  waterLitersPerDay: number | null;
+};
+
+export type AnamnesisSave200DataObjective = {
+  desiredFrequencyPerWeek: number | null;
+  goal: string | null;
+};
+
+export type AnamnesisSave200DataUpdatedByRole = typeof AnamnesisSave200DataUpdatedByRole[keyof typeof AnamnesisSave200DataUpdatedByRole];
+
+
+export const AnamnesisSave200DataUpdatedByRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type AnamnesisSave200DataUpdatedBy = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: AnamnesisSave200DataUpdatedByRole;
+};
+
+export type AnamnesisSave200Data = {
+  experience: AnamnesisSave200DataExperience;
+  health: AnamnesisSave200DataHealth;
+  lifestyle: AnamnesisSave200DataLifestyle;
+  objective: AnamnesisSave200DataObjective;
+  /** Dores atuais, para o destaque */
+  painAlerts: string[];
+  previousTraining: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  updatedBy: AnamnesisSave200DataUpdatedBy;
+  /**
+     * Cada salvamento cria uma versão nova
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+};
+
+export type AnamnesisSave200 = {
+  data: AnamnesisSave200Data;
+};
+
+export type BodyMeasurementsListMineParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  to?: string;
+};
+
+export type BodyMeasurementsListMine200DataItem = {
+  /** @nullable */
+  armCm: number | null;
+  /** @nullable */
+  bodyFatPercent: number | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  measuredAt: string;
+  /** @nullable */
+  thighCm: number | null;
+  /** @nullable */
+  waistCm: number | null;
+  weightKg: number;
+};
+
+export type BodyMeasurementsListMine200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type BodyMeasurementsListMine200 = {
+  data: BodyMeasurementsListMine200DataItem[];
+  page: BodyMeasurementsListMine200Page;
+};
+
+export type BodyMeasurementsCreateBody = {
+  /**
+     * @maximum 300
+     * @exclusiveMinimum 0
+     */
+  armCm?: number;
+  /**
+     * @minimum 2
+     * @maximum 70
+     */
+  bodyFatPercent?: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  measuredAt: string;
+  /**
+     * @maximum 300
+     * @exclusiveMinimum 0
+     */
+  thighCm?: number;
+  /**
+     * @maximum 300
+     * @exclusiveMinimum 0
+     */
+  waistCm?: number;
+  /**
+     * @minimum 20
+     * @maximum 400
+     */
+  weightKg: number;
+};
+
+export type BodyMeasurementsCreate201Data = {
+  /** @nullable */
+  armCm: number | null;
+  /** @nullable */
+  bodyFatPercent: number | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  measuredAt: string;
+  /** @nullable */
+  thighCm: number | null;
+  /** @nullable */
+  waistCm: number | null;
+  weightKg: number;
+};
+
+export type BodyMeasurementsCreate201 = {
+  data: BodyMeasurementsCreate201Data;
+};
+
+export type PrivacyAccessLogParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+};
+
+export type PrivacyAccessLog200DataItemReaderRole = typeof PrivacyAccessLog200DataItemReaderRole[keyof typeof PrivacyAccessLog200DataItemReaderRole];
+
+
+export const PrivacyAccessLog200DataItemReaderRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type PrivacyAccessLog200DataItemReader = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: PrivacyAccessLog200DataItemReaderRole;
+};
+
+export type PrivacyAccessLog200DataItemResource = typeof PrivacyAccessLog200DataItemResource[keyof typeof PrivacyAccessLog200DataItemResource];
+
+
+export const PrivacyAccessLog200DataItemResource = {
+  ANAMNESIS: 'ANAMNESIS',
+  BODY_MEASUREMENTS: 'BODY_MEASUREMENTS',
+  STUDENT_ATTACHMENT: 'STUDENT_ATTACHMENT',
+} as const;
+
+export type PrivacyAccessLog200DataItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  readAt: string;
+  reader: PrivacyAccessLog200DataItemReader;
+  resource: PrivacyAccessLog200DataItemResource;
+};
+
+export type PrivacyAccessLog200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type PrivacyAccessLog200 = {
+  data: PrivacyAccessLog200DataItem[];
+  page: PrivacyAccessLog200Page;
+};
+
+export type TrainerHealthAnamnesisOf200DataExperienceLevel = typeof TrainerHealthAnamnesisOf200DataExperienceLevel[keyof typeof TrainerHealthAnamnesisOf200DataExperienceLevel] | null;
+
+
+export const TrainerHealthAnamnesisOf200DataExperienceLevel = {
+  BEGINNER: 'BEGINNER',
+  INTERMEDIATE: 'INTERMEDIATE',
+  ADVANCED: 'ADVANCED',
+} as const;
+
+export type TrainerHealthAnamnesisOf200DataExperience = {
+  level: TrainerHealthAnamnesisOf200DataExperienceLevel;
+  yearsTraining: number | null;
+};
+
+export type TrainerHealthAnamnesisOf200DataHealthCurrentPainsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  area: string;
+  /** @maxLength 500 */
+  description: string;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
+  severity: number;
+};
+
+export type TrainerHealthAnamnesisOf200DataHealth = {
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  conditions: string[];
+  /** @maxItems 20 */
+  currentPains: TrainerHealthAnamnesisOf200DataHealthCurrentPainsItem[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  familyHistory: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  injuries: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  medications: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  restrictions: string[];
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  surgeries: string[];
+};
+
+export type TrainerHealthAnamnesisOf200DataLifestyle = {
+  routine: string | null;
+  sleepHours: number | null;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 200
+     */
+  supplements: string[];
+  waterLitersPerDay: number | null;
+};
+
+export type TrainerHealthAnamnesisOf200DataObjective = {
+  desiredFrequencyPerWeek: number | null;
+  goal: string | null;
+};
+
+export type TrainerHealthAnamnesisOf200DataUpdatedByRole = typeof TrainerHealthAnamnesisOf200DataUpdatedByRole[keyof typeof TrainerHealthAnamnesisOf200DataUpdatedByRole];
+
+
+export const TrainerHealthAnamnesisOf200DataUpdatedByRole = {
+  TRAINER: 'TRAINER',
+  STUDENT: 'STUDENT',
+} as const;
+
+export type TrainerHealthAnamnesisOf200DataUpdatedBy = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  role: TrainerHealthAnamnesisOf200DataUpdatedByRole;
+};
+
+export type TrainerHealthAnamnesisOf200Data = {
+  experience: TrainerHealthAnamnesisOf200DataExperience;
+  health: TrainerHealthAnamnesisOf200DataHealth;
+  lifestyle: TrainerHealthAnamnesisOf200DataLifestyle;
+  objective: TrainerHealthAnamnesisOf200DataObjective;
+  /** Dores atuais, para o destaque */
+  painAlerts: string[];
+  previousTraining: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+  updatedBy: TrainerHealthAnamnesisOf200DataUpdatedBy;
+  /**
+     * Cada salvamento cria uma versão nova
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+} | null;
+
+export type TrainerHealthAnamnesisOf200 = {
+  data: TrainerHealthAnamnesisOf200Data;
+};
+
+export type BodyMeasurementsListForTrainerParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minLength 1 */
+  cursor?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$ */
+  to?: string;
+};
+
+export type BodyMeasurementsListForTrainer200DataItem = {
+  /** @nullable */
+  armCm: number | null;
+  /** @nullable */
+  bodyFatPercent: number | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  measuredAt: string;
+  /** @nullable */
+  thighCm: number | null;
+  /** @nullable */
+  waistCm: number | null;
+  weightKg: number;
+};
+
+export type BodyMeasurementsListForTrainer200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type BodyMeasurementsListForTrainer200 = {
+  data: BodyMeasurementsListForTrainer200DataItem[];
+  page: BodyMeasurementsListForTrainer200Page;
 };
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | undefined>)[]) => {
@@ -1188,6 +2081,54 @@ export const exercisesList = async (params?: ExercisesListParams, options?: Para
 
 
 
+export const getExercisesCreateUrl = () => {
+
+
+
+
+  return `/exercises`
+}
+
+/**
+ * @summary Cria exercício personalizado (nunca com badgeKey)
+ */
+export const exercisesCreate = async (exercisesCreateBody: ExercisesCreateBody, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesCreate201> => {
+
+  return apiFetch<ExercisesCreate201>(getExercisesCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(exercisesCreateBody)
+  }
+);}
+
+
+
+export const getExercisesArchiveUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}`
+}
+
+/**
+ * @summary Arquiva exercício personalizado (exclusão lógica)
+ */
+export const exercisesArchive = async (exerciseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getExercisesArchiveUrl(exerciseId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
 export const getExercisesDetailUrl = (exerciseId: string,) => {
 
 
@@ -1207,6 +2148,81 @@ export const exercisesDetail = async (exerciseId: string, options?: Parameters<t
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getExercisesUpdateUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}`
+}
+
+/**
+ * @summary Edita exercício personalizado (base é somente leitura)
+ */
+export const exercisesUpdate = async (exerciseId: string,
+    exercisesUpdateBody: ExercisesUpdateBody, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesUpdate200> => {
+
+  return apiFetch<ExercisesUpdate200>(getExercisesUpdateUrl(exerciseId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(exercisesUpdateBody)
+  }
+);}
+
+
+
+export const getExercisesListAlternativesUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}/alternatives`
+}
+
+/**
+ * @summary Alternativas pré-aprovadas do exercício
+ */
+export const exercisesListAlternatives = async (exerciseId: string, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesListAlternatives200> => {
+
+  return apiFetch<ExercisesListAlternatives200>(getExercisesListAlternativesUrl(exerciseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getExercisesReplaceAlternativesUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/exercises/${exerciseId}/alternatives`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Define as alternativas aprovadas pelo treinador (lista ordenada)
+ */
+export const exercisesReplaceAlternatives = async (exerciseId: string,
+    exercisesReplaceAlternativesBody: ExercisesReplaceAlternativesBody, options?: Parameters<typeof apiFetch>[1]): Promise<ExercisesReplaceAlternatives200> => {
+
+  return apiFetch<ExercisesReplaceAlternatives200>(getExercisesReplaceAlternativesUrl(exerciseId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(exercisesReplaceAlternativesBody)
   }
 );}
 
@@ -1446,6 +2462,138 @@ export const invitesRevoke = async (inviteId: string, options?: Parameters<typeo
 
 
 
+export const getAnamnesisCurrentUrl = () => {
+
+
+
+
+  return `/me/anamnesis`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Anamnese atual do aluno (null se ainda não preencheu)
+ */
+export const anamnesisCurrent = async ( options?: Parameters<typeof apiFetch>[1]): Promise<AnamnesisCurrent200> => {
+
+  return apiFetch<AnamnesisCurrent200>(getAnamnesisCurrentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getAnamnesisSaveUrl = () => {
+
+
+
+
+  return `/me/anamnesis`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Preenche ou atualiza a anamnese (gera nova versão)
+ */
+export const anamnesisSave = async (anamnesisSaveBody: AnamnesisSaveBody, options?: Parameters<typeof apiFetch>[1]): Promise<AnamnesisSave200> => {
+
+  return apiFetch<AnamnesisSave200>(getAnamnesisSaveUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(anamnesisSaveBody)
+  }
+);}
+
+
+
+export const getBodyMeasurementsListMineUrl = (params?: BodyMeasurementsListMineParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/body-measurements?${stringifiedParams}` : `/me/body-measurements`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Histórico de medidas do aluno, mais recentes primeiro
+ */
+export const bodyMeasurementsListMine = async (params?: BodyMeasurementsListMineParams, options?: Parameters<typeof apiFetch>[1]): Promise<BodyMeasurementsListMine200> => {
+
+  return apiFetch<BodyMeasurementsListMine200>(getBodyMeasurementsListMineUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBodyMeasurementsCreateUrl = () => {
+
+
+
+
+  return `/me/body-measurements`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Registra peso e medidas do aluno
+ */
+export const bodyMeasurementsCreate = async (bodyMeasurementsCreateBody: BodyMeasurementsCreateBody, options?: Parameters<typeof apiFetch>[1]): Promise<BodyMeasurementsCreate201> => {
+
+  return apiFetch<BodyMeasurementsCreate201>(getBodyMeasurementsCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bodyMeasurementsCreateBody)
+  }
+);}
+
+
+
+export const getBodyMeasurementsRemoveUrl = (measurementId: string,) => {
+
+
+
+
+  return `/me/body-measurements/${measurementId}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Apaga uma medida do próprio aluno
+ */
+export const bodyMeasurementsRemove = async (measurementId: string, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+
+  return apiFetch<void>(getBodyMeasurementsRemoveUrl(measurementId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
 export const getLinksLeaveUrl = () => {
 
 
@@ -1464,6 +2612,97 @@ export const linksLeave = async ( options?: Parameters<typeof apiFetch>[1]): Pro
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getPrivacyAccessLogUrl = (params?: PrivacyAccessLogParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/privacy/access-log?${stringifiedParams}` : `/me/privacy/access-log`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Quem leu meus dados de saúde (anamnese, medidas), mais recentes antes
+ */
+export const privacyAccessLog = async (params?: PrivacyAccessLogParams, options?: Parameters<typeof apiFetch>[1]): Promise<PrivacyAccessLog200> => {
+
+  return apiFetch<PrivacyAccessLog200>(getPrivacyAccessLogUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getTrainerHealthAnamnesisOfUrl = (studentId: string,) => {
+
+
+
+
+  return `/students/${studentId}/anamnesis`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Anamnese atual do aluno (leitura registrada em auditoria)
+ */
+export const trainerHealthAnamnesisOf = async (studentId: string, options?: Parameters<typeof apiFetch>[1]): Promise<TrainerHealthAnamnesisOf200> => {
+
+  return apiFetch<TrainerHealthAnamnesisOf200>(getTrainerHealthAnamnesisOfUrl(studentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBodyMeasurementsListForTrainerUrl = (studentId: string,
+    params?: BodyMeasurementsListForTrainerParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/students/${studentId}/body-measurements?${stringifiedParams}` : `/students/${studentId}/body-measurements`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Medidas do aluno para o treinador (leitura registrada em auditoria)
+ */
+export const bodyMeasurementsListForTrainer = async (studentId: string,
+    params?: BodyMeasurementsListForTrainerParams, options?: Parameters<typeof apiFetch>[1]): Promise<BodyMeasurementsListForTrainer200> => {
+
+  return apiFetch<BodyMeasurementsListForTrainer200>(getBodyMeasurementsListForTrainerUrl(studentId,params),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

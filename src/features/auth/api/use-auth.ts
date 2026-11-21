@@ -8,6 +8,7 @@ import {
   type AuthLogin200,
 } from "@/api/generated/fittrack";
 import { endSession, startSession } from "@/api/session";
+import { clearAnamnesisDraft } from "@/db";
 
 export class TrainerOnAppError extends Error {
   constructor() {
@@ -93,6 +94,8 @@ export function useLogout() {
         await authLogout();
       } finally {
         await endSession();
+        // Rascunho de dado de saúde não fica no aparelho depois que a pessoa sai.
+        await clearAnamnesisDraft().catch(() => undefined);
       }
     },
   });

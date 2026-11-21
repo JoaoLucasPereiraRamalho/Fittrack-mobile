@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { Link, router } from "expo-router";
 import { useSession } from "@/core/session";
 import { Button, Screen, Text } from "@/components/ui";
 import { useLogout } from "@/features/auth";
@@ -11,6 +11,12 @@ export default function ProfileScreen() {
     <Screen scroll>
       <Text variant="title">Perfil</Text>
       {user?.name ? <Text tone="textMuted">{user.name}</Text> : null}
+      <Link asChild href="/perfil/anamnese">
+        <Button label="Anamnese" variant="secondary" />
+      </Link>
+      <Link asChild href="/perfil/medidas">
+        <Button label="Medidas" variant="secondary" />
+      </Link>
       <Button
         label="Sair"
         loading={logout.isPending}
