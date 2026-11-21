@@ -1,5 +1,6 @@
 import { ApiError } from "@/api/errors";
 import { apiRequest } from "@/api/http";
+import { startSession } from "@/api/session";
 import { onUpdateRequired } from "@/api/update-required";
 import { reportError } from "@/lib/error-tracking";
 
@@ -44,9 +45,11 @@ describe("cliente HTTP", () => {
       { "X-Request-Id": "req-1" },
     );
 
-    const response = await apiRequest<{ status: string }>("/health", {
-      accessToken: "tok",
-    });
+    await startSession(
+      { accessToken: "tok", refreshToken: "rt" },
+      { id: "u", name: null, role: "STUDENT" },
+    );
+    const response = await apiRequest<{ status: string }>("/health", { auth: true });
 
     expect(response).toEqual({
       data: { status: "ok" },

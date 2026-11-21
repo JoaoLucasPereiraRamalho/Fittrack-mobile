@@ -1,13 +1,23 @@
-import { EmptyState } from "@/components/states";
-import { Screen, Text } from "@/components/ui";
+import { router } from "expo-router";
+import { useSession } from "@/core/session";
+import { Button, Screen, Text } from "@/components/ui";
+import { useLogout } from "@/features/auth";
 
 export default function ProfileScreen() {
+  const { user } = useSession();
+  const logout = useLogout();
+
   return (
     <Screen scroll>
       <Text variant="title">Perfil</Text>
-      <EmptyState
-        description="Esta área estará disponível em breve."
-        title="Em construção"
+      {user?.name ? <Text tone="textMuted">{user.name}</Text> : null}
+      <Button
+        label="Sair"
+        loading={logout.isPending}
+        onPress={() =>
+          logout.mutate(undefined, { onSettled: () => router.replace("/login") })
+        }
+        variant="secondary"
       />
     </Screen>
   );

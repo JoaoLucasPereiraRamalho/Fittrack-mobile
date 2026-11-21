@@ -2,12 +2,13 @@ import { appEnv } from "@/core/env";
 import { reportError } from "@/lib/error-tracking";
 import { newId } from "@/lib/ids";
 import { ApiError } from "./errors";
+import { getAccessToken, refreshAccessToken } from "./session";
 import { emitUpdateRequired } from "./update-required";
 
 export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
-  accessToken?: string;
-  refreshSession?: () => Promise<string | null>;
+  /** Rota autenticada: manda o access token da sessão e, no 401, renova uma vez e repete. */
+  auth?: boolean;
 }
 
 // TODO(contrato): trocar pelo tipo de página do cliente gerado a partir do OpenAPI.
@@ -27,13 +28,24 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiResponse<T>> {
-  const {
-    accessToken,
-    refreshSession: _refreshSession,
-    body,
-    headers,
-    ...requestOptions
-  } = options;
+  const { auth, ...request } = options;
+  if (!auth) return send<T>(path, request, null);
+  try {
+    return await send<T>(path, request, getAccessToken());
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    const renewed = await refreshAccessToken();
+    if (!renewed) throw error;
+    return send<T>(path, request, renewed);
+  }
+}
+
+async function send<T>(
+  path: string,
+  options: Omit<ApiRequestOptions, "auth">,
+  accessToken: string | null,
+): Promise<ApiResponse<T>> {
+  const { body, headers, ...requestOptions } = options;
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
   requestHeaders.set("Accept-Language", "pt-BR");
@@ -94,10 +106,6 @@ export async function apiRequest<T>(
     );
     if (apiError.isUpdateRequired) {
       emitUpdateRequired({ minAppVersion: apiError.minAppVersion });
-    }
-    if (apiError.status === 401) {
-      // TODO(auth): renovar a sessão uma vez e repetir a requisição no FT-14.
-      void _refreshSession;
     }
     throw reported(apiError);
   }

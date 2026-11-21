@@ -9,7 +9,7 @@ import { Text } from "./Text";
 
 export interface ButtonProps extends Omit<PressableProps, "children"> {
   label: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "link";
   loading?: boolean;
 }
 
@@ -24,6 +24,7 @@ export function Button({
   const theme = useTheme();
   const isDisabled = disabled === true || loading;
   const isPrimary = variant === "primary";
+  const isLink = variant === "link";
 
   return (
     <Pressable
@@ -34,11 +35,22 @@ export function Button({
       style={(state) => [
         styles.base,
         {
-          borderRadius: theme.radii.md,
+          borderRadius: isPrimary ? theme.radii.lg : theme.radii.md,
+          minHeight: isPrimary ? 52 : minTouchTarget,
           paddingHorizontal: theme.spacing.lg,
-          backgroundColor: isPrimary ? theme.colors.primary : theme.colors.surface,
-          borderColor: isPrimary ? theme.colors.primary : theme.colors.border,
-          opacity: isDisabled ? 0.6 : state.pressed ? 0.85 : 1,
+          backgroundColor: isPrimary
+            ? state.pressed
+              ? theme.colors.primaryPressed
+              : theme.colors.primary
+            : isLink
+              ? "transparent"
+              : theme.colors.surface,
+          borderColor: isPrimary
+            ? theme.colors.primary
+            : isLink
+              ? "transparent"
+              : theme.colors.border,
+          opacity: isDisabled ? 0.6 : state.pressed && !isPrimary ? 0.7 : 1,
         },
         typeof style === "function" ? style(state) : style,
       ]}
@@ -49,7 +61,10 @@ export function Button({
           color={isPrimary ? theme.colors.primaryContrast : theme.colors.text}
         />
       ) : (
-        <Text tone={isPrimary ? "primaryContrast" : "text"} variant="label">
+        <Text
+          tone={isPrimary ? "primaryContrast" : isLink ? "primary" : "text"}
+          variant="label"
+        >
           {label}
         </Text>
       )}

@@ -49,7 +49,7 @@ export function TextField({
             backgroundColor: theme.colors.surface,
             borderColor,
             borderRadius: theme.radii.md,
-            paddingHorizontal: theme.spacing.md,
+            paddingHorizontal: theme.spacing.lg,
           },
           style,
         ]}
@@ -71,7 +71,7 @@ export function TextField({
 
 const styles = StyleSheet.create({
   input: {
-    minHeight: minTouchTarget,
+    minHeight: Math.max(minTouchTarget, 52),
     borderWidth: 1,
   },
 });

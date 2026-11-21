@@ -21,7 +21,9 @@ describe("navegação", () => {
     const router = await renderRouter("./app", { initialUrl: "/treinos" });
 
     expect(router.getPathname()).toBe("/login");
-    expect(await screen.findByRole("header", { name: "Entrar" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("header", { name: "Bem-vindo de volta" }),
+    ).toBeOnTheScreen();
   });
 
   it("mostra as cinco abas na ordem definida", async () => {

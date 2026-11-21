@@ -1,14 +1,16 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { connectOnlineManager, createQueryClient } from "@/api/query-client";
+import { getSessionState, restoreSession } from "@/api/session";
 
-export type SessionStatus = "unknown" | "anonymous" | "authenticated";
+/** Ao abrir o app, restaura a sessão a partir do refresh guardado no armazenamento seguro. */
+export function SessionBootstrap({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    if (getSessionState().status === "unknown") void restoreSession();
+  }, []);
 
-export const SessionContext = createContext<SessionStatus>("unknown");
-
-export function SessionProvider({ children }: { children: ReactNode }) {
-  return <SessionContext.Provider value="unknown">{children}</SessionContext.Provider>;
+  return children;
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -21,7 +23,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <QueryClientProvider client={queryClient}>
-        <SessionProvider>{children}</SessionProvider>
+        <SessionBootstrap>{children}</SessionBootstrap>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

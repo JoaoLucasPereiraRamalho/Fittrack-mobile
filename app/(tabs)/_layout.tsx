@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/tabs";
-import { useCanAccessApp } from "@/core/session";
+import { LoadingState } from "@/components/states";
+import { useAccessGate } from "@/core/session";
 import { useTheme } from "@/theme";
 
 const tabs = [
@@ -14,9 +15,9 @@ const tabs = [
 export default function TabsLayout() {
   const theme = useTheme();
 
-  if (!useCanAccessApp()) {
-    return <Redirect href="/login" />;
-  }
+  const gate = useAccessGate();
+  if (gate === "loading") return <LoadingState message="Abrindo sua sessão" />;
+  if (gate === "denied") return <Redirect href="/login" />;
 
   return (
     <Tabs

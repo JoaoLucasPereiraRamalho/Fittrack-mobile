@@ -1,6 +1,9 @@
 import { Redirect } from "expo-router";
-import { useCanAccessApp } from "@/core/session";
+import { LoadingState } from "@/components/states";
+import { useAccessGate } from "@/core/session";
 
 export default function Index() {
-  return <Redirect href={useCanAccessApp() ? "/inicio" : "/login"} />;
+  const gate = useAccessGate();
+  if (gate === "loading") return <LoadingState message="Abrindo sua sessão" />;
+  return <Redirect href={gate === "allowed" ? "/inicio" : "/login"} />;
 }

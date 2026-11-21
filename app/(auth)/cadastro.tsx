@@ -1,14 +1,7 @@
-import { EmptyState } from "@/components/states";
-import { Screen, Text } from "@/components/ui";
+import { useLocalSearchParams } from "expo-router";
+import { RegisterForm } from "@/features/auth";
 
-export default function RegistrationScreen() {
-  return (
-    <Screen scroll>
-      <Text variant="title">Criar conta</Text>
-      <EmptyState
-        description="O cadastro estará disponível em breve."
-        title="Em construção"
-      />
-    </Screen>
-  );
+export default function RegisterRoute() {
+  const { convite } = useLocalSearchParams<{ convite?: string }>();
+  return <RegisterForm inviteToken={convite} />;
 }

@@ -8,7 +8,8 @@ export interface TextProps extends NativeTextProps {
 
 export function Text({ variant = "body", tone = "text", style, ...props }: TextProps) {
   const theme = useTheme();
-  const isHeading = variant === "title" || variant === "subtitle";
+  const isHeading =
+    variant === "display" || variant === "title" || variant === "subtitle";
 
   return (
     <NativeText
