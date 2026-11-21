@@ -36,13 +36,11 @@ describe("sessão do aluno", () => {
   it("restaura a sessão ao reabrir o app com o refresh guardado", async () => {
     await SecureStore.setItemAsync(REFRESH_KEY, "refresh-antigo");
     const token = fakeAccessToken("u1");
-    const fetchSpy = jest
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        jsonResponse(200, {
-          data: { accessToken: token, refreshToken: "refresh-novo" },
-        }),
-      );
+    const fetchSpy = jest.spyOn(globalThis, "fetch").mockResolvedValue(
+      jsonResponse(200, {
+        data: { accessToken: token, refreshToken: "refresh-novo" },
+      }),
+    );
 
     await restoreSession();
 

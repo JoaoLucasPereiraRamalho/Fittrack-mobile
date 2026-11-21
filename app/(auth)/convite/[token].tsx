@@ -1,20 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
-import { EmptyState } from "@/components/states";
-import { Screen, Text } from "@/components/ui";
+import { InviteByLink } from "@/features/linking";
 
-export default function InviteScreen() {
+export default function InviteLinkRoute() {
   const { token } = useLocalSearchParams<{ token: string }>();
-
-  return (
-    <Screen scroll>
-      <Text variant="title">Convite</Text>
-      <EmptyState
-        description="A confirmação do convite estará disponível em breve."
-        title="Convite recebido"
-      />
-      <Text selectable tone="textMuted" variant="caption">
-        Código do convite: {token}
-      </Text>
-    </Screen>
-  );
+  return <InviteByLink token={token} />;
 }

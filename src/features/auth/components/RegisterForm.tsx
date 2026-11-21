@@ -18,11 +18,18 @@ function timezoneLabel(timezone: string): string {
   return timezone.split("/").at(-1)?.replace(/_/g, " ") ?? timezone;
 }
 
+interface RegisterFormProps {
+  /** Link do convite: a conta já nasce vinculada ao treinador. */
+  inviteToken?: string;
+  /** Só o código: a API não vincula pelo código no cadastro, então o aluno volta ao convite. */
+  inviteCode?: string;
+}
+
 /**
- * Design: app-cadastro. Com `inviteToken`, a conta já nasce vinculada ao treinador. O
- * consentimento de dados de saúde do protótipo entra com a anamnese (a API ainda não o recebe).
+ * Design: app-cadastro. O consentimento de dados de saúde do protótipo entra com a anamnese (a
+ * API ainda não o recebe).
  */
-export function RegisterForm({ inviteToken }: { inviteToken?: string }) {
+export function RegisterForm({ inviteToken, inviteCode }: RegisterFormProps) {
   const theme = useTheme();
   const session = useSession();
   const register = useRegisterStudent();
@@ -35,7 +42,7 @@ export function RegisterForm({ inviteToken }: { inviteToken?: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const timezone = detectedTimezone();
 
-  if (session.status === "authenticated" && !register.isPending) {
+  if (session.status === "authenticated" && !register.isPending && !inviteCode) {
     return <Redirect href="/inicio" />;
   }
 
@@ -55,7 +62,9 @@ export function RegisterForm({ inviteToken }: { inviteToken?: string }) {
     setErrors({});
     try {
       await register.mutateAsync({ ...parsed.data, inviteToken });
-      router.replace("/inicio");
+      if (inviteCode)
+        router.replace({ pathname: "/convite", params: { codigo: inviteCode } });
+      else router.replace("/inicio");
     } catch (error) {
       setErrors(apiFieldErrors(error));
       setMessage(formErrorMessage(error));

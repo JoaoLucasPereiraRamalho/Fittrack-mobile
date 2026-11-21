@@ -8,16 +8,24 @@ interface ScreenProps {
   scroll?: boolean;
   edges?: Edge[];
   contentStyle?: ViewStyle;
+  /** `ink`: fundo escuro da marca (tela do convite). */
+  background?: "surface" | "ink";
 }
 
-export function Screen({ children, scroll = false, edges, contentStyle }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = false,
+  edges,
+  contentStyle,
+  background = "surface",
+}: ScreenProps) {
   const theme = useTheme();
   const content = [{ padding: theme.spacing.lg, gap: theme.spacing.lg }, contentStyle];
 
   return (
     <SafeAreaView
       edges={edges}
-      style={[styles.root, { backgroundColor: theme.colors.surface }]}
+      style={[styles.root, { backgroundColor: theme.colors[background] }]}
     >
       {scroll ? (
         <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">

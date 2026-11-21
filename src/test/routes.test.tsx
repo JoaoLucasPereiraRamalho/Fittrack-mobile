@@ -39,10 +39,19 @@ describe("navegação", () => {
 
   it("abre o convite pelo link com o token", async () => {
     appEnv.devBypassAuth = false;
+    const fetchSpy = jest.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ error: { code: "INVITE_EXPIRED" } }), {
+        status: 410,
+      }),
+    );
     const router = await renderRouter("./app", { initialUrl: "/convite/abc123" });
 
     expect(router.getPathname()).toBe("/convite/abc123");
-    expect(await screen.findByText("Código do convite: abc123")).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("header", { name: "Convite expirado" }),
+    ).toBeOnTheScreen();
+    expect(fetchSpy.mock.calls[0]?.[0]).toContain("/invites/resolve?token=abc123");
+    fetchSpy.mockRestore();
   });
 
   it("mostra a tela de não encontrado", async () => {
