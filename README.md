@@ -101,7 +101,7 @@ O projeto usa o Expo SDK 58 (React Native 0.88). A partir do SDK 55, a Nova Arqu
 - `src/components/states/`: estados de carregando, vazio e erro.
 - `src/lib/`: utilitários (gerador de IDs UUID v7, armazenamento seguro).
 - `src/theme/`: tokens do design system com tema claro e escuro do sistema.
-- `src/test/`: setup, simulações de módulos nativos e utilitários de teste.
+- `src/test/`: setup, simulações de módulos nativos e utilitários de teste. Nos testes, o `expo-sqlite` é trocado pelo SQLite embutido no Node (`node:sqlite`, Node 24), atrás da mesma interface `LocalDatabase`: migrações e repositórios rodam SQL de verdade, em memória.
 
 `app/` importa de `src/features`, `src/components` e `src/core`. `features` pode importar de `components`, `api`, `db`, `sync`, `lib` e `theme`, nunca de outra feature. Só `src/sync` e as funções de repositório de `src/db` escrevem no banco. Telas nunca chamam `fetch` diretamente.
 

@@ -2,7 +2,12 @@ import { fireEvent, screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { endSession, startSession } from "@/api/session";
 import { appEnv } from "@/core/env";
-import { clearAnamnesisDraft, loadAnamnesisDraft, saveAnamnesisDraft } from "@/db";
+import {
+  clearAnamnesisDraft,
+  loadAnamnesisDraft,
+  prepareDatabase,
+  saveAnamnesisDraft,
+} from "@/db";
 import { EMPTY_FORM, toList, toNumber } from "@/features/profile/anamnesis-form";
 import { fakeAccessToken, jsonResponse } from "@/test/tokens";
 
@@ -56,6 +61,8 @@ const bodyOf = (spy: jest.SpyInstance, method: string) => {
 };
 
 beforeEach(async () => {
+  // Como na abertura do app (DatabaseGate): as tabelas locais precisam existir.
+  await prepareDatabase();
   appEnv.devBypassAuth = false;
   await clearAnamnesisDraft();
   await startSession(

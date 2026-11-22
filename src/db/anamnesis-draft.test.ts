@@ -1,4 +1,4 @@
-import { FakeDatabase } from "@/test/fake-database";
+import { NodeSqliteDatabase } from "@/test/node-sqlite-database";
 import {
   clearAnamnesisDraft,
   loadAnamnesisDraft,
@@ -9,15 +9,16 @@ import { migrations } from "./migrations";
 
 describe("rascunho da anamnese", () => {
   it("a migração cria a tabela do rascunho", async () => {
-    const db = new FakeDatabase();
+    const db = new NodeSqliteDatabase();
     await migrate(db, migrations, () => "2026-11-21T12:00:00Z");
 
     expect(db.tables).toContain("anamnesis_draft");
-    expect(db.appliedVersions).toEqual([1]);
+    expect(db.appliedVersions).toEqual([1, 2]);
   });
 
   it("guarda uma linha só: salvar de novo substitui, limpar apaga", async () => {
-    const db = new FakeDatabase();
+    const db = new NodeSqliteDatabase();
+    await migrate(db, migrations);
 
     expect(await loadAnamnesisDraft(db)).toBeNull();
     await saveAnamnesisDraft({ step: 1, content: '{"goal":"A"}', updatedAt: "t1" }, db);

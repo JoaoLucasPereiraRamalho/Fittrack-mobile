@@ -23,8 +23,8 @@ jest.mock("expo-localization", () => ({
 
 jest.mock("expo-sqlite", () => ({
   openDatabaseAsync: async () => {
-    const { FakeDatabase } = jest.requireActual("./fake-database");
-    return new FakeDatabase();
+    const { NodeSqliteDatabase } = jest.requireActual("./node-sqlite-database");
+    return new NodeSqliteDatabase();
   },
 }));
 
