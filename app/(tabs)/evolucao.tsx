@@ -1,14 +1,5 @@
-import { EmptyState } from "@/components/states";
-import { Screen, Text } from "@/components/ui";
+import { EvolutionScreen } from "@/features/progress";
 
-export default function ProgressScreen() {
-  return (
-    <Screen scroll>
-      <Text variant="title">Evolução</Text>
-      <EmptyState
-        description="Esta área estará disponível em breve."
-        title="Em construção"
-      />
-    </Screen>
-  );
+export default function ProgressRoute() {
+  return <EvolutionScreen />;
 }
