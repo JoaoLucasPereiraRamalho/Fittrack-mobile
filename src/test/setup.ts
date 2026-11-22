@@ -62,3 +62,5 @@ jest.mock("expo-image", () => {
   Image.clearDiskCache = jest.fn(async () => true);
   return { Image };
 });
+
+jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn() }));

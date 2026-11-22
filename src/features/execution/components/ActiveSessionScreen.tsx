@@ -1,3 +1,4 @@
+import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
@@ -12,6 +13,7 @@ import {
 
 /** Sessão em andamento: exercícios do dia com o progresso de cada um. Tudo do aparelho. */
 export function ActiveSessionScreen() {
+  useKeepAwake("workout");
   const theme = useTheme();
   const active = useActiveSession();
 

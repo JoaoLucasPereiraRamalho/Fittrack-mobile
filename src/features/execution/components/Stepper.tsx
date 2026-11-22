@@ -11,6 +11,8 @@ export function Stepper({
   onChangeText,
   onStep,
   keyboardType,
+  atMin = false,
+  atMax = false,
 }: {
   label: string;
   unit: string;
@@ -19,28 +21,37 @@ export function Stepper({
   onChangeText: (text: string) => void;
   onStep: (direction: 1 | -1) => void;
   keyboardType: "decimal-pad" | "number-pad";
+  atMin?: boolean;
+  atMax?: boolean;
 }) {
   const theme = useTheme();
-  const button = (direction: 1 | -1) => (
-    <Pressable
-      accessibilityLabel={`${direction === 1 ? "Aumentar" : "Diminuir"} ${label.toLowerCase()}`}
-      accessibilityRole="button"
-      hitSlop={theme.spacing.sm}
-      onPress={() => onStep(direction)}
-      style={({ pressed }) => ({
-        width: minTouchTarget + theme.spacing.md,
-        height: minTouchTarget + theme.spacing.md,
-        borderRadius: theme.radii.pill,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: pressed
-          ? theme.colors.primaryPressed
-          : theme.colors.primarySoft,
-      })}
-    >
-      <Text variant="title">{direction === 1 ? "+" : "−"}</Text>
-    </Pressable>
-  );
+  const button = (direction: 1 | -1) => {
+    const disabled = direction === 1 ? atMax : atMin;
+    return (
+      <Pressable
+        accessibilityLabel={`${direction === 1 ? "Aumentar" : "Diminuir"} ${label.toLowerCase()}`}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        hitSlop={theme.spacing.sm}
+        onPress={() => onStep(direction)}
+        style={({ pressed }) => ({
+          width: minTouchTarget + theme.spacing.md,
+          height: minTouchTarget + theme.spacing.md,
+          borderRadius: theme.radii.pill,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: pressed
+            ? theme.colors.primaryPressed
+            : theme.colors.primarySoft,
+        })}
+      >
+        <Text tone={disabled ? "textMuted" : "text"} variant="title">
+          {direction === 1 ? "+" : "−"}
+        </Text>
+      </Pressable>
+    );
+  };
   return (
     <View
       style={{ flexDirection: "row", alignItems: "flex-end", gap: theme.spacing.sm }}

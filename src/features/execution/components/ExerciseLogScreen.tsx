@@ -1,3 +1,5 @@
+import { useKeepAwake } from "expo-keep-awake";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { EmptyState, LoadingState } from "@/components/states";
@@ -17,6 +19,7 @@ import { progressLabel, progressOf } from "@/features/execution/progress";
 import {
   formatKg,
   parseDecimal,
+  SET_LIMITS,
   prefillFor,
   stepLoad,
   stepReps,
@@ -41,6 +44,8 @@ const show = (value: number) => String(value).replace(".", ",");
  * (ajustar a carga, mais um). Tocar numa série feita permite corrigir ou apagar.
  */
 export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: string }) {
+  // Na academia o aparelho fica apoiado: a tela não apaga entre as séries.
+  useKeepAwake("workout");
   const theme = useTheme();
   const active = useActiveSession();
   const invalidate = useInvalidateExecution();
@@ -96,6 +101,9 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
   const invalid = Object.keys(errors).length > 0;
 
   const lastDone = sets.at(-1)?.completedAt ?? null;
+  const items = active.data.plan?.items ?? [];
+  const nextItem = items[items.findIndex((i) => i.id === item.id) + 1];
+  const finishedHere = regular.length >= item.sets;
   const skipped = state?.skipped === true;
 
   const submit = () => {
@@ -148,6 +156,14 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
           restSeconds={item.restSeconds}
         />
       ) : null}
+      {(finishedHere || state?.skipped) && !current.editing ? (
+        <Button
+          label={nextItem ? "Próximo exercício" : "Voltar ao treino"}
+          onPress={() =>
+            router.replace(nextItem ? `/sessao/exercicio/${nextItem.id}` : "/sessao")
+          }
+        />
+      ) : null}
       <ItemActions
         alternatives={exercises.get(item.exerciseId)?.alternatives ?? []}
         item={item}
@@ -184,6 +200,8 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
                 ),
               })
             }
+            atMax={draft.loadKg >= SET_LIMITS.maxLoadKg}
+            atMin={!(draft.loadKg > SET_LIMITS.minLoadKg)}
             unit="kg"
             value={current.load}
           />
@@ -200,6 +218,8 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
                 ),
               })
             }
+            atMax={draft.reps >= SET_LIMITS.maxReps}
+            atMin={!(draft.reps > SET_LIMITS.minReps)}
             unit="reps"
             value={current.reps}
           />
