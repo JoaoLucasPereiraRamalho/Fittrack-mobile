@@ -372,3 +372,41 @@ async function touch(tx: SqlExecutor, sessionId: string, at: string): Promise<vo
     sessionId,
   );
 }
+
+const CURRENT_ITEM = "session.currentItem";
+
+/** Último exercício aberto na sessão em andamento, para reabrir o app no ponto certo. */
+export async function saveCurrentItem(
+  sessionId: string,
+  prescribedItemId: string,
+  database?: LocalDatabase,
+): Promise<void> {
+  const db = await localDatabase(database);
+  await db.runAsync(
+    "INSERT OR REPLACE INTO sync_meta (key, value, updated_at) VALUES (?, ?, ?)",
+    CURRENT_ITEM,
+    JSON.stringify({ sessionId, prescribedItemId }),
+    new Date().toISOString(),
+  );
+}
+
+export async function loadCurrentItem(
+  sessionId: string,
+  database?: LocalDatabase,
+): Promise<string | null> {
+  const db = await localDatabase(database);
+  const row = await db.getFirstAsync<{ value: string }>(
+    "SELECT value FROM sync_meta WHERE key = ?",
+    CURRENT_ITEM,
+  );
+  try {
+    const value = row
+      ? (JSON.parse(row.value) as { sessionId?: unknown; prescribedItemId?: unknown })
+      : null;
+    return value?.sessionId === sessionId && typeof value.prescribedItemId === "string"
+      ? value.prescribedItemId
+      : null;
+  } catch {
+    return null;
+  }
+}

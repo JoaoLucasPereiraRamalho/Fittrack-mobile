@@ -1,6 +1,16 @@
+import { ResumeSessionCard } from "@/features/execution";
 import { HomeScreen } from "@/features/home";
 import { NextWorkoutCard } from "@/features/workouts";
 
 export default function HomeRoute() {
-  return <HomeScreen nextWorkout={<NextWorkoutCard />} />;
+  return (
+    <HomeScreen
+      nextWorkout={
+        <>
+          <ResumeSessionCard />
+          <NextWorkoutCard />
+        </>
+      }
+    />
+  );
 }
