@@ -10,6 +10,7 @@ import {
   progressOf,
   sessionTotals,
 } from "@/features/execution/progress";
+import { FinishSession } from "./FinishSession";
 import { SyncStatusBadge } from "./SyncStatusBadge";
 
 /** Sessão em andamento: exercícios do dia com o progresso de cada um. Tudo do aparelho. */
@@ -114,6 +115,7 @@ export function ActiveSessionScreen() {
           })}
         </View>
       )}
+      <FinishSession items={items} session={session} />
     </Screen>
   );
 }
