@@ -11,11 +11,13 @@ import {
 } from "@/features/progress/api/use-history";
 import { formatKg } from "@/features/progress/format";
 import { Choice } from "./Choice";
+import { OneRmCard } from "./OneRmCard";
 import { WeeklyBars } from "./WeeklyBars";
 
 const METRICS = [
   { value: "VOLUME", label: "Volume" },
   { value: "LOAD", label: "Carga máxima" },
+  { value: "ONE_RM", label: "1RM estimado" },
 ] as const satisfies readonly { value: ProgressMetric; label: string }[];
 
 const PERIODS = [
@@ -69,13 +71,16 @@ export function ProgressChart() {
         />
       ) : (
         <View style={{ gap: theme.spacing.sm }}>
+          {chart.data.estimatedOneRepMax ? (
+            <OneRmCard estimate={chart.data.estimatedOneRepMax} />
+          ) : null}
           <WeeklyBars
             bars={chart.data.points.map((p) => ({ label: p.label, value: p.value }))}
             format={formatKg}
             title={
               metric === "VOLUME"
                 ? "Volume por semana"
-                : `Carga máxima por semana · ${exercises.find((e) => e.id === exerciseId)?.name ?? ""}`
+                : `${metric === "LOAD" ? "Carga máxima" : "1RM estimado"} por semana · ${exercises.find((e) => e.id === exerciseId)?.name ?? ""}`
             }
           />
           <Text tone="textSecondary" variant="caption">

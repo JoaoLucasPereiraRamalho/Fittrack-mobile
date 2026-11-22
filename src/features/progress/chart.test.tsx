@@ -25,16 +25,24 @@ const view = (metric: string) => ({
   availableExercises: [{ id: BENCH, name: "Supino reto" }],
 });
 
+let estimate: Record<string, unknown> | null = null;
 const progressCalls: URL[] = [];
 beforeEach(async () => {
   progressCalls.length = 0;
+  estimate = null;
   appEnv.devBypassAuth = false;
   jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
     const url = new URL(String(input));
     if (url.pathname.endsWith("/me/progress")) {
       progressCalls.push(url);
+      const metric = url.searchParams.get("metric") ?? "VOLUME";
       return Promise.resolve(
-        jsonResponse(200, { data: view(url.searchParams.get("metric") ?? "VOLUME") }),
+        jsonResponse(200, {
+          data: {
+            ...view(metric),
+            estimatedOneRepMax: metric === "VOLUME" ? null : estimate,
+          },
+        }),
       );
     }
     if (url.pathname.endsWith("/me/sessions")) {
@@ -94,5 +102,41 @@ describe("evolução: gráfico semanal", () => {
       period: "3M",
       exerciseId: BENCH,
     });
+  });
+
+  it("1RM: com base mostra a estimativa e a série-base; sem base, quantos treinos faltam", async () => {
+    estimate = {
+      valueKg: 102,
+      reason: null,
+      basedOn: { localDate: "2026-11-17", loadKg: 85, reps: 6 },
+      validExecutions: 4,
+      requiredExecutions: 3,
+      missingExecutions: 0,
+    };
+    await renderRouter("./app", { initialUrl: "/evolucao" });
+    await fireEvent.press(await screen.findByRole("radio", { name: "1RM estimado" }));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Supino reto" }));
+
+    expect(
+      await screen.findByText("1RM estimado: 102 kg (estimativa)"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText("Calculado a partir de 85 kg × 6 em 17/11/2026."),
+    ).toBeOnTheScreen();
+
+    estimate = {
+      valueKg: null,
+      reason: "INSUFFICIENT_DATA",
+      basedOn: null,
+      validExecutions: 1,
+      requiredExecutions: 3,
+      missingExecutions: 2,
+    };
+    await fireEvent.press(screen.getByRole("radio", { name: "6 meses" }));
+    expect(
+      await screen.findByText(
+        "Faltam 2 treinos com este exercício nas últimas 4 semanas para estimar.",
+      ),
+    ).toBeOnTheScreen();
   });
 });
