@@ -22,6 +22,9 @@ import {
   stepReps,
   validateSet,
 } from "@/features/execution/set-input";
+import { actualRest } from "@/features/execution/rest";
+import { ItemActions } from "./ItemActions";
+import { RestTimer } from "./RestTimer";
 import { Stepper } from "./Stepper";
 
 interface Form {
@@ -92,9 +95,13 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
   const errors = validateSet(draft);
   const invalid = Object.keys(errors).length > 0;
 
+  const lastDone = sets.at(-1)?.completedAt ?? null;
+  const skipped = state?.skipped === true;
+
   const submit = () => {
     if (invalid) return;
     const editing = current.editing;
+    const completedAt = editing ? new Date(editing.completedAt) : new Date();
     save.mutate(
       {
         id: editing?.id,
@@ -104,9 +111,11 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
         setNumber: editing?.setNumber ?? nextNumber,
         loadKg: draft.loadKg,
         reps: draft.reps,
-        actualRestSeconds: editing?.actualRestSeconds ?? null,
+        actualRestSeconds: editing
+          ? editing.actualRestSeconds
+          : actualRest(lastDone, completedAt),
         isExtra: editing?.isExtra ?? isExtra,
-        completedAt: editing ? new Date(editing.completedAt) : new Date(),
+        completedAt,
       },
       {
         onSuccess: (saved) => {
@@ -132,6 +141,20 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
       </View>
 
       {announcement ? <Notice message={announcement} tone="success" /> : null}
+      {lastDone && !current.editing && !skipped ? (
+        <RestTimer
+          key={lastDone}
+          lastCompletedAt={lastDone}
+          restSeconds={item.restSeconds}
+        />
+      ) : null}
+      <ItemActions
+        alternatives={exercises.get(item.exerciseId)?.alternatives ?? []}
+        item={item}
+        prescribed={exercises.get(item.exerciseId)}
+        sessionId={session.id}
+        state={state}
+      />
       {save.isError ? (
         <Notice
           message="Não foi possível salvar a série no aparelho. Tente de novo."
@@ -139,85 +162,87 @@ export function ExerciseLogScreen({ prescribedItemId }: { prescribedItemId: stri
         />
       ) : null}
 
-      <View style={{ gap: theme.spacing.md }}>
-        <Text variant="subtitle">
-          {current.editing
-            ? `Corrigir série ${current.editing.setNumber}`
-            : isExtra
-              ? `Série extra ${nextNumber}`
-              : `Série ${nextNumber} de ${item.sets}`}
-        </Text>
-        <Stepper
-          error={errors.loadKg}
-          keyboardType="decimal-pad"
-          label="Carga"
-          onChangeText={(load) => setForm({ ...current, load })}
-          onStep={(direction) =>
-            setForm({
-              ...current,
-              load: show(
-                stepLoad(Number.isFinite(draft.loadKg) ? draft.loadKg : 0, direction),
-              ),
-            })
-          }
-          unit="kg"
-          value={current.load}
-        />
-        <Stepper
-          error={errors.reps}
-          keyboardType="number-pad"
-          label="Repetições"
-          onChangeText={(reps) => setForm({ ...current, reps })}
-          onStep={(direction) =>
-            setForm({
-              ...current,
-              reps: show(
-                stepReps(Number.isFinite(draft.reps) ? draft.reps : 1, direction),
-              ),
-            })
-          }
-          unit="reps"
-          value={current.reps}
-        />
-        <Button
-          disabled={invalid}
-          label={current.editing ? "Salvar correção" : "Concluir série"}
-          loading={save.isPending}
-          onPress={submit}
-          style={{ minHeight: minTouchTarget * 1.5 }}
-        />
-        {current.editing ? (
-          <View style={{ flexDirection: "row", gap: theme.spacing.sm }}>
-            <View style={{ flex: 1 }}>
-              <Button
-                label="Cancelar"
-                onPress={() => setForm(null)}
-                variant="secondary"
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                label="Apagar série"
-                loading={remove.isPending}
-                onPress={() => {
-                  const target = current.editing;
-                  if (!target) return;
-                  remove.mutate(
-                    { sessionId: session.id, setId: target.id },
-                    {
-                      onSuccess: () => {
-                        setForm(null);
-                        setAnnouncement(`Série ${target.setNumber} apagada.`);
+      {skipped ? null : (
+        <View style={{ gap: theme.spacing.md }}>
+          <Text variant="subtitle">
+            {current.editing
+              ? `Corrigir série ${current.editing.setNumber}`
+              : isExtra
+                ? `Série extra ${nextNumber}`
+                : `Série ${nextNumber} de ${item.sets}`}
+          </Text>
+          <Stepper
+            error={errors.loadKg}
+            keyboardType="decimal-pad"
+            label="Carga"
+            onChangeText={(load) => setForm({ ...current, load })}
+            onStep={(direction) =>
+              setForm({
+                ...current,
+                load: show(
+                  stepLoad(Number.isFinite(draft.loadKg) ? draft.loadKg : 0, direction),
+                ),
+              })
+            }
+            unit="kg"
+            value={current.load}
+          />
+          <Stepper
+            error={errors.reps}
+            keyboardType="number-pad"
+            label="Repetições"
+            onChangeText={(reps) => setForm({ ...current, reps })}
+            onStep={(direction) =>
+              setForm({
+                ...current,
+                reps: show(
+                  stepReps(Number.isFinite(draft.reps) ? draft.reps : 1, direction),
+                ),
+              })
+            }
+            unit="reps"
+            value={current.reps}
+          />
+          <Button
+            disabled={invalid}
+            label={current.editing ? "Salvar correção" : "Concluir série"}
+            loading={save.isPending}
+            onPress={submit}
+            style={{ minHeight: minTouchTarget * 1.5 }}
+          />
+          {current.editing ? (
+            <View style={{ flexDirection: "row", gap: theme.spacing.sm }}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label="Cancelar"
+                  onPress={() => setForm(null)}
+                  variant="secondary"
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label="Apagar série"
+                  loading={remove.isPending}
+                  onPress={() => {
+                    const target = current.editing;
+                    if (!target) return;
+                    remove.mutate(
+                      { sessionId: session.id, setId: target.id },
+                      {
+                        onSuccess: () => {
+                          setForm(null);
+                          setAnnouncement(`Série ${target.setNumber} apagada.`);
+                        },
                       },
-                    },
-                  );
-                }}
-                variant="secondary"
-              />
+                    );
+                  }}
+                  variant="secondary"
+                />
+              </View>
             </View>
-          </View>
-        ) : null}
-      </View>
+          ) : null}
+        </View>
+      )}
 
       <View accessibilityLabel="Séries feitas" style={{ gap: theme.spacing.sm }}>
         <Text variant="subtitle">Séries feitas</Text>
