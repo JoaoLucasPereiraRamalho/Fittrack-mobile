@@ -1,14 +1,6 @@
-import { EmptyState } from "@/components/states";
-import { Screen, Text } from "@/components/ui";
+import { HomeScreen } from "@/features/home";
+import { NextWorkoutCard } from "@/features/workouts";
 
-export default function HomeScreen() {
-  return (
-    <Screen scroll>
-      <Text variant="title">Início</Text>
-      <EmptyState
-        description="Esta área estará disponível em breve."
-        title="Em construção"
-      />
-    </Screen>
-  );
+export default function HomeRoute() {
+  return <HomeScreen nextWorkout={<NextWorkoutCard />} />;
 }
