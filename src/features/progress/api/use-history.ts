@@ -1,7 +1,9 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
+  progressMine,
   studentSessionsDetail,
   studentSessionsList,
+  type ProgressMine200,
   type StudentSessionsDetail200,
   type StudentSessionsList200,
 } from "@/api/generated/fittrack";
@@ -30,5 +32,29 @@ export function useSessionDetail(id: string) {
   return useQuery({
     queryKey: progressKeys.session(id),
     queryFn: async () => (await studentSessionsDetail(id)).data,
+  });
+}
+
+export type ProgressMetric = "VOLUME" | "LOAD" | "ONE_RM";
+export type ProgressPeriod = "4W" | "3M" | "6M" | "ALL";
+export type ProgressView = ProgressMine200["data"];
+
+/** Pontos semanais calculados no servidor (o app só desenha). */
+export function useProgress(params: {
+  metric: ProgressMetric;
+  period: ProgressPeriod;
+  exerciseId: string | null;
+}) {
+  return useQuery({
+    queryKey: [...progressKeys.all, "chart", params] as const,
+    enabled: params.metric === "VOLUME" || params.exerciseId !== null,
+    queryFn: async () =>
+      (
+        await progressMine({
+          metric: params.metric,
+          period: params.period,
+          ...(params.exerciseId ? { exerciseId: params.exerciseId } : {}),
+        })
+      ).data,
   });
 }
