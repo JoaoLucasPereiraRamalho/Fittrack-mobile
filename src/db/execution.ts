@@ -2,6 +2,7 @@ import { localDateIn } from "@/lib/time";
 import { newId } from "@/lib/ids";
 import { runInTransaction } from "./database";
 import { bool, localDatabase } from "./local";
+import { enqueue } from "./outbox";
 import type { LocalDatabase, SqlExecutor } from "./types";
 
 export type LocalSessionStatus = "IN_PROGRESS" | "FINISHED";
@@ -64,7 +65,18 @@ export async function startLocalSession(
   database?: LocalDatabase,
 ): Promise<LocalExecutedSession> {
   const db = await localDatabase(database);
-  return runInTransaction(db, (tx) => insertSession(tx, input));
+  return runInTransaction(db, async (tx) => {
+    const session = await insertSession(tx, input);
+    await enqueue(tx, {
+      type: "SESSION_START",
+      occurredAt: session.startedAt,
+      payload: {
+        sessionId: session.id,
+        prescribedSessionId: session.prescribedSessionId,
+      },
+    });
+    return session;
+  });
 }
 
 /** Escrita da sessão dentro de uma transação aberta por quem chama. */
@@ -117,7 +129,26 @@ export async function saveLocalSet(
   database?: LocalDatabase,
 ): Promise<LocalSet> {
   const db = await localDatabase(database);
-  return runInTransaction(db, (tx) => writeSet(tx, input));
+  return runInTransaction(db, async (tx) => {
+    const set = await writeSet(tx, input);
+    await enqueue(tx, {
+      type: "SET_UPSERT",
+      occurredAt: new Date().toISOString(),
+      payload: {
+        sessionId: set.sessionId,
+        setId: set.id,
+        prescribedItemId: set.prescribedItemId,
+        exerciseId: set.exerciseId,
+        setNumber: set.setNumber,
+        loadKg: set.loadKg,
+        reps: set.reps,
+        actualRestSeconds: set.actualRestSeconds,
+        isExtra: set.isExtra,
+        completedAt: set.completedAt,
+      },
+    });
+    return set;
+  });
 }
 
 export async function writeSet(tx: SqlExecutor, input: SetInput): Promise<LocalSet> {
@@ -154,7 +185,14 @@ export async function deleteLocalSet(
   database?: LocalDatabase,
 ): Promise<void> {
   const db = await localDatabase(database);
-  await runInTransaction(db, (tx) => removeSet(tx, sessionId, setId));
+  await runInTransaction(db, async (tx) => {
+    await removeSet(tx, sessionId, setId);
+    await enqueue(tx, {
+      type: "SET_DELETE",
+      occurredAt: new Date().toISOString(),
+      payload: { sessionId, setId },
+    });
+  });
 }
 
 export async function removeSet(
@@ -169,17 +207,98 @@ export async function removeSet(
   );
 }
 
-export async function updateLocalItem(
+/** Pular o exercício; o motivo vai como observação ao treinador (EXERCISE_SKIP + EXERCISE_NOTE). */
+export async function skipLocalItem(
   sessionId: string,
   prescribedItemId: string,
-  changes: Partial<Omit<LocalItemState, "prescribedItemId">>,
+  reason: string | null,
   at: Date,
   database?: LocalDatabase,
 ): Promise<LocalItemState> {
   const db = await localDatabase(database);
-  return runInTransaction(db, (tx) =>
-    writeItem(tx, sessionId, prescribedItemId, changes, at),
-  );
+  return runInTransaction(db, async (tx) => {
+    const occurredAt = at.toISOString();
+    const state = await writeItem(
+      tx,
+      sessionId,
+      prescribedItemId,
+      reason ? { skipped: true, note: reason } : { skipped: true },
+      at,
+    );
+    await enqueue(tx, {
+      type: "EXERCISE_SKIP",
+      occurredAt,
+      payload: { sessionId, prescribedItemId },
+    });
+    if (reason) {
+      await enqueue(tx, {
+        type: "EXERCISE_NOTE",
+        occurredAt,
+        payload: { sessionId, prescribedItemId, text: reason },
+      });
+    }
+    return state;
+  });
+}
+
+/**
+ * Trocar por alternativa aprovada; `exerciseId` igual ao prescrito desfaz a troca (o servidor
+ * entende do mesmo jeito).
+ */
+export async function substituteLocalItem(
+  sessionId: string,
+  prescribedItemId: string,
+  exerciseId: string,
+  prescribedExerciseId: string,
+  at: Date,
+  database?: LocalDatabase,
+): Promise<LocalItemState> {
+  const db = await localDatabase(database);
+  return runInTransaction(db, async (tx) => {
+    const state = await writeItem(
+      tx,
+      sessionId,
+      prescribedItemId,
+      {
+        substituteExerciseId: exerciseId === prescribedExerciseId ? null : exerciseId,
+        skipped: false,
+      },
+      at,
+    );
+    await enqueue(tx, {
+      type: "EXERCISE_SUBSTITUTE",
+      occurredAt: at.toISOString(),
+      payload: { sessionId, prescribedItemId, substituteExerciseId: exerciseId },
+    });
+    return state;
+  });
+}
+
+/** Observação do aluno ao treinador sobre o exercício; vazia apaga. */
+export async function noteLocalItem(
+  sessionId: string,
+  prescribedItemId: string,
+  text: string,
+  at: Date,
+  database?: LocalDatabase,
+): Promise<LocalItemState> {
+  const db = await localDatabase(database);
+  return runInTransaction(db, async (tx) => {
+    const trimmed = text.trim();
+    const state = await writeItem(
+      tx,
+      sessionId,
+      prescribedItemId,
+      { note: trimmed || null },
+      at,
+    );
+    await enqueue(tx, {
+      type: "EXERCISE_NOTE",
+      occurredAt: at.toISOString(),
+      payload: { sessionId, prescribedItemId, text: trimmed },
+    });
+    return state;
+  });
 }
 
 export async function writeItem(
@@ -218,7 +337,14 @@ export async function finishLocalSession(
   database?: LocalDatabase,
 ): Promise<void> {
   const db = await localDatabase(database);
-  await runInTransaction(db, (tx) => closeSession(tx, sessionId, input));
+  await runInTransaction(db, async (tx) => {
+    await closeSession(tx, sessionId, input);
+    await enqueue(tx, {
+      type: "SESSION_FINISH",
+      occurredAt: input.finishedAt.toISOString(),
+      payload: { sessionId, rpe: input.rpe },
+    });
+  });
 }
 
 export async function closeSession(

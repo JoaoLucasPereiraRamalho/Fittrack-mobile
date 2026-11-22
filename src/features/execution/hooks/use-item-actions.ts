@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { updateLocalItem } from "@/db";
+import { skipLocalItem, substituteLocalItem } from "@/db";
 import { useInvalidateExecution } from "./use-active-session";
 
 /** Pular (com o motivo como observação ao treinador) ou trocar por alternativa aprovada. */
@@ -7,21 +7,31 @@ export function useItemAction() {
   const invalidate = useInvalidateExecution();
   return useMutation({
     networkMode: "always",
-    mutationFn: (input: {
-      sessionId: string;
-      prescribedItemId: string;
-      changes: {
-        skipped?: boolean;
-        substituteExerciseId?: string | null;
-        note?: string | null;
-      };
-    }) =>
-      updateLocalItem(
-        input.sessionId,
-        input.prescribedItemId,
-        input.changes,
-        new Date(),
-      ),
+    mutationFn: (
+      input:
+        | { kind: "skip"; sessionId: string; prescribedItemId: string; reason: string }
+        | {
+            kind: "substitute";
+            sessionId: string;
+            prescribedItemId: string;
+            exerciseId: string;
+            prescribedExerciseId: string;
+          },
+    ) =>
+      input.kind === "skip"
+        ? skipLocalItem(
+            input.sessionId,
+            input.prescribedItemId,
+            input.reason,
+            new Date(),
+          )
+        : substituteLocalItem(
+            input.sessionId,
+            input.prescribedItemId,
+            input.exerciseId,
+            input.prescribedExerciseId,
+            new Date(),
+          ),
     onSettled: invalidate,
   });
 }

@@ -8,7 +8,8 @@ import {
   saveLocalSet,
   SessionInProgressError,
   startLocalSession,
-  updateLocalItem,
+  noteLocalItem,
+  substituteLocalItem,
 } from "./execution";
 import { migrate } from "./migrate";
 import { migrations } from "./migrations";
@@ -178,10 +179,18 @@ describe("execução local", () => {
       db,
     );
     await deleteLocalSet(session.id, second.id, db);
-    await updateLocalItem(
+    await substituteLocalItem(
       session.id,
       "m1-s1-i1",
-      { substituteExerciseId: "e2", note: "Banco ocupado" },
+      "e2",
+      "e1",
+      new Date("2026-11-23T02:39:00Z"),
+      db,
+    );
+    await noteLocalItem(
+      session.id,
+      "m1-s1-i1",
+      " Banco ocupado ",
       new Date("2026-11-23T02:40:00Z"),
       db,
     );

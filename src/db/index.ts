@@ -6,6 +6,21 @@ export {
 } from "./anamnesis-draft";
 export { openDatabase, runInTransaction } from "./database";
 export {
+  deviceId,
+  dueOutbox,
+  listOutbox,
+  markRejected,
+  outboxSummary,
+  removeFromOutbox,
+  requeueRejected,
+  retryOutboxNow,
+  scheduleOutboxRetry,
+  type MutationType,
+  type OutboxEntry,
+  type OutboxItem,
+  type OutboxSummary,
+} from "./outbox";
+export {
   deleteLocalSet,
   finishLocalSession,
   lastSetsOfExercise,
@@ -16,7 +31,9 @@ export {
   saveLocalSet,
   SessionInProgressError,
   startLocalSession,
-  updateLocalItem,
+  noteLocalItem,
+  skipLocalItem,
+  substituteLocalItem,
   type LocalExecutedSession,
   type LocalItemState,
   type LocalSet,

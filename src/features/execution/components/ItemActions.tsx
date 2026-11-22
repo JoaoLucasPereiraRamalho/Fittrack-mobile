@@ -33,10 +33,19 @@ export function ItemActions({
       />
     );
   }
-  const run = (changes: Parameters<typeof action.mutate>[0]["changes"]) =>
+  const done = { onSuccess: () => setPanel("none") };
+  const skip = (reason: string) =>
+    action.mutate({ kind: "skip", sessionId, prescribedItemId: item.id, reason }, done);
+  const substitute = (exerciseId: string) =>
     action.mutate(
-      { sessionId, prescribedItemId: item.id, changes },
-      { onSuccess: () => setPanel("none") },
+      {
+        kind: "substitute",
+        sessionId,
+        prescribedItemId: item.id,
+        exerciseId,
+        prescribedExerciseId: item.exerciseId,
+      },
+      done,
     );
 
   return (
@@ -75,7 +84,7 @@ export function ItemActions({
               key={reason}
               label={reason}
               loading={action.isPending}
-              onPress={() => run({ skipped: true, note: `Pulado: ${reason}.` })}
+              onPress={() => skip(`Pulado: ${reason}.`)}
               variant="secondary"
             />
           ))}
@@ -95,14 +104,14 @@ export function ItemActions({
                 key={alt.id}
                 label={alt.name}
                 loading={action.isPending}
-                onPress={() => run({ substituteExerciseId: alt.id })}
+                onPress={() => substitute(alt.id)}
                 variant="secondary"
               />
             ))}
           {state?.substituteExerciseId ? (
             <Button
               label={`Voltar para ${prescribed?.name ?? "o prescrito"}`}
-              onPress={() => run({ substituteExerciseId: null })}
+              onPress={() => substitute(item.exerciseId)}
               variant="secondary"
             />
           ) : null}
