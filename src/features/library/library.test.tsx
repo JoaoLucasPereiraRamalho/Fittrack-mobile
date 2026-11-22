@@ -1,8 +1,10 @@
+import { useNetInfo } from "@react-native-community/netinfo";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Linking } from "react-native";
 import { endSession, startSession } from "@/api/session";
 import { appEnv } from "@/core/env";
+import { prepareDatabase, saveActiveMesocycle } from "@/db";
 import { fakeAccessToken, jsonResponse } from "@/test/tokens";
 
 const originalBypass = appEnv.devBypassAuth;
@@ -80,7 +82,7 @@ describe("detalhe do exercício", () => {
     ).toBeOnTheScreen();
   });
 
-  it("toca o vídeo enviado no próprio app", async () => {
+  const uploadedVideo = () =>
     jest.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResponse(200, {
         data: detail("e1", "Supino reto", {
@@ -89,9 +91,68 @@ describe("detalhe do exercício", () => {
         }),
       }),
     );
+
+  it("no Wi‑Fi, toca o vídeo enviado no próprio app", async () => {
+    const cellular = jest.mocked(useNetInfo)();
+    jest
+      .mocked(useNetInfo)
+      .mockReturnValue({ ...cellular, type: "wifi" } as ReturnType<typeof useNetInfo>);
+    uploadedVideo();
     await renderRouter("./app", { initialUrl: "/exercicio/e1" });
 
     expect(await screen.findByLabelText("Vídeo: Supino reto")).toBeOnTheScreen();
+    jest.mocked(useNetInfo).mockReturnValue(cellular);
+  });
+
+  it("nos dados móveis, o vídeo só carrega quando o aluno pede", async () => {
+    uploadedVideo();
+    await renderRouter("./app", { initialUrl: "/exercicio/e1" });
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Carregar vídeo" }),
+    );
+
+    expect(await screen.findByLabelText("Vídeo: Supino reto")).toBeOnTheScreen();
+  });
+
+  it("sem rede, abre o exercício do treino com o que está salvo no aparelho", async () => {
+    await prepareDatabase();
+    await saveActiveMesocycle(
+      {
+        id: "m1",
+        name: "Ficha",
+        focus: null,
+        version: 1,
+        startsOn: null,
+        endsOn: null,
+        sessions: [],
+      },
+      [
+        {
+          id: "e7",
+          name: "Remada curvada",
+          muscleGroup: "Costas",
+          equipment: "Barra",
+          thumbnailUrl: "https://cdn/e7.jpg",
+          videoUrl: "https://youtu.be/x",
+          instructions: ["Tronco inclinado.", "Puxe até o abdômen."],
+          alternatives: [{ id: "e8", name: "Remada baixa" }],
+        },
+      ],
+      "2026-11-22T12:00:00Z",
+    );
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new TypeError("Network request failed"));
+    await renderRouter("./app", { initialUrl: "/exercicio/e7" });
+
+    expect(
+      await screen.findByText("Sem conexão. Mostrando o que está salvo no aparelho."),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Remada curvada" })).toBeOnTheScreen();
+    expect(screen.getByText("2. Puxe até o abdômen.")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Imagem: Remada curvada")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Remada baixa" })).toBeOnTheScreen();
   });
 
   it("vídeo externo abre fora do app", async () => {

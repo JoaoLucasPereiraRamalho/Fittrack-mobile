@@ -1,8 +1,11 @@
 import { Image } from "expo-image";
+import { useNetInfo } from "@react-native-community/netinfo";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { useState } from "react";
 import { Linking, View, type ViewStyle } from "react-native";
 import { Button, Text } from "@/components/ui";
 import type { ExerciseDetail } from "@/features/library/api/use-exercise";
+import { useVideoOnCellular } from "@/features/library/hooks/use-saved-exercise";
 import { useTheme } from "@/theme";
 
 /**
@@ -20,7 +23,7 @@ export function ExerciseMedia({ exercise }: { exercise: ExerciseDetail }) {
   };
 
   if (exercise.mediaUrl && exercise.mediaType?.startsWith("video/")) {
-    return <ExerciseVideo name={exercise.name} style={frame} uri={exercise.mediaUrl} />;
+    return <OnDemandVideo name={exercise.name} style={frame} uri={exercise.mediaUrl} />;
   }
   if (exercise.mediaUrl) {
     return (
@@ -50,6 +53,44 @@ export function ExerciseMedia({ exercise }: { exercise: ExerciseDetail }) {
       ) : (
         <Text tone="textMuted">Sem vídeo</Text>
       )}
+    </View>
+  );
+}
+
+/**
+ * Vídeo sob demanda: no Wi‑Fi (ou com a opção do Perfil ligada) carrega direto; nos dados móveis,
+ * só quando o aluno pede.
+ */
+function OnDemandVideo({
+  uri,
+  name,
+  style,
+}: {
+  uri: string;
+  name: string;
+  style: ViewStyle;
+}) {
+  const theme = useTheme();
+  const net = useNetInfo();
+  const allowed = useVideoOnCellular();
+  const [requested, setRequested] = useState(false);
+  const onCellular = net.type === "cellular";
+  if (!onCellular || allowed.data === true || requested) {
+    return <ExerciseVideo name={name} style={style} uri={uri} />;
+  }
+  return (
+    <View
+      style={[
+        style,
+        { alignItems: "center", justifyContent: "center", gap: theme.spacing.sm },
+      ]}
+    >
+      <Text tone="textMuted">Você está usando dados móveis.</Text>
+      <Button
+        label="Carregar vídeo"
+        onPress={() => setRequested(true)}
+        variant="secondary"
+      />
     </View>
   );
 }

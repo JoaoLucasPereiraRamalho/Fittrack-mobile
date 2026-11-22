@@ -4,6 +4,8 @@ import { ApiError } from "@/api/errors";
 import { ErrorState, LoadingState } from "@/components/states";
 import { Screen, Text } from "@/components/ui";
 import { useExercise } from "@/features/library/api/use-exercise";
+import { useSavedExercise } from "@/features/library/hooks/use-saved-exercise";
+import { SavedExerciseView } from "./SavedExerciseView";
 import { minTouchTarget, useTheme } from "@/theme";
 import { ExerciseMedia } from "./ExerciseMedia";
 
@@ -11,7 +13,16 @@ import { ExerciseMedia } from "./ExerciseMedia";
 export function ExerciseDetailScreen({ exerciseId }: { exerciseId: string }) {
   const theme = useTheme();
   const exercise = useExercise(exerciseId);
+  const saved = useSavedExercise(exerciseId);
 
+  // Sem rede, o exercício do treino abre com o que foi guardado no aparelho, sem esperar as
+  // novas tentativas da consulta (nem a consulta pausada pelo aparelho offline).
+  const failure = exercise.error ?? exercise.failureReason;
+  const offline =
+    exercise.fetchStatus === "paused" ||
+    (failure instanceof ApiError && failure.status === 0);
+  if (offline && !exercise.data && saved.data)
+    return <SavedExerciseView exercise={saved.data} />;
   if (exercise.isPending) return <LoadingState message="Carregando exercício" />;
   if (exercise.isError) {
     const notFound =

@@ -2,6 +2,7 @@ import { Link, router } from "expo-router";
 import { useSession } from "@/core/session";
 import { Button, Screen, Text } from "@/components/ui";
 import { useLogout } from "@/features/auth";
+import { VideoDataSetting } from "@/features/profile";
 
 export default function ProfileScreen() {
   const { user } = useSession();
@@ -17,6 +18,7 @@ export default function ProfileScreen() {
       <Link asChild href="/perfil/medidas">
         <Button label="Medidas" variant="secondary" />
       </Link>
+      <VideoDataSetting />
       <Button
         label="Sair"
         loading={logout.isPending}

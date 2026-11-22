@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
@@ -95,13 +96,34 @@ function ItemRow({
           {group}
         </Text>
       ) : null}
-      <Text variant="label">
-        {item.position}. {name}
-      </Text>
-      <Text tone="textMuted" variant="caption">
-        {prescription}
-      </Text>
-      {item.note ? <Text variant="caption">{item.note}</Text> : null}
+      <View
+        style={{ flexDirection: "row", gap: theme.spacing.md, alignItems: "center" }}
+      >
+        {exercise?.thumbnailUrl ? (
+          <Image
+            accessibilityIgnoresInvertColors
+            cachePolicy="disk"
+            contentFit="cover"
+            // A miniatura vem do cache em disco quando não há rede (FT-31).
+            source={{ uri: exercise.thumbnailUrl }}
+            style={{
+              width: minTouchTarget + theme.spacing.md,
+              height: minTouchTarget + theme.spacing.md,
+              borderRadius: theme.radii.sm,
+              backgroundColor: theme.colors.soft,
+            }}
+          />
+        ) : null}
+        <View style={{ flex: 1, gap: theme.spacing.xs }}>
+          <Text variant="label">
+            {item.position}. {name}
+          </Text>
+          <Text tone="textMuted" variant="caption">
+            {prescription}
+          </Text>
+          {item.note ? <Text variant="caption">{item.note}</Text> : null}
+        </View>
+      </View>
     </Pressable>
   );
 }

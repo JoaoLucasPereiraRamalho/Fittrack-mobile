@@ -57,5 +57,8 @@ jest.mock("expo-video", () => {
 jest.mock("expo-image", () => {
   const { createElement } = jest.requireActual("react");
   const { View } = jest.requireActual("react-native");
-  return { Image: (props: Record<string, unknown>) => createElement(View, props) };
+  const Image = (props: Record<string, unknown>) => createElement(View, props);
+  Image.prefetch = jest.fn(async () => true);
+  Image.clearDiskCache = jest.fn(async () => true);
+  return { Image };
 });

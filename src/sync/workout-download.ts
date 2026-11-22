@@ -12,6 +12,7 @@ import {
   type LocalExercise,
   type LocalMesocycle,
 } from "@/db";
+import { cacheWorkoutMedia } from "./media-cache";
 
 type ActiveMesocycle = NonNullable<StudentWorkoutsActive200["data"]>;
 type ExerciseDetail = ExercisesDetail200["data"];
@@ -20,6 +21,8 @@ export interface DownloadDeps {
   fetchActive: () => Promise<StudentWorkoutsActive200>;
   fetchExercise: (id: string) => Promise<ExercisesDetail200>;
   now: () => Date;
+  /** Depois de gravar a ficha: miniaturas para uso offline (falha não desfaz o download). */
+  cacheMedia: (database?: LocalDatabase) => Promise<unknown>;
   database?: LocalDatabase;
 }
 
@@ -27,6 +30,7 @@ const defaults: DownloadDeps = {
   fetchActive: () => studentWorkoutsActive(),
   fetchExercise: (id) => exercisesDetail(id),
   now: () => new Date(),
+  cacheMedia: (database) => cacheWorkoutMedia({ database }),
 };
 
 export type DownloadResult =
@@ -60,6 +64,7 @@ async function download(deps: DownloadDeps): Promise<DownloadResult> {
   }
   const exercises = await exercisesOf(active, deps.fetchExercise);
   await saveActiveMesocycle(toLocal(active), exercises, downloadedAt, deps.database);
+  await deps.cacheMedia(deps.database).catch(() => undefined);
   return { status: "updated", mesocycleId: active.id, downloadedAt };
 }
 

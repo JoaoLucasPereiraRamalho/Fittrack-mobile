@@ -87,6 +87,7 @@ async function db() {
 }
 
 const now = () => new Date("2026-11-22T12:00:00Z");
+const cacheMedia = () => Promise.resolve();
 
 describe("download do treino", () => {
   it("grava a ficha e os exercícios; exercício que não abre fica com o resumo", async () => {
@@ -94,6 +95,7 @@ describe("download do treino", () => {
     const result = await downloadActiveMesocycle({
       database,
       now,
+      cacheMedia,
       fetchActive: () => Promise.resolve({ data: active }),
       fetchExercise: (id) =>
         id === "e1"
@@ -121,7 +123,12 @@ describe("download do treino", () => {
 
   it("sem rede lança e o aparelho fica com o treino que já tinha", async () => {
     const database = await db();
-    const ok = { database, now, fetchExercise: () => Promise.resolve(detail("e1")) };
+    const ok = {
+      database,
+      now,
+      cacheMedia,
+      fetchExercise: () => Promise.resolve(detail("e1")),
+    };
     await downloadActiveMesocycle({
       ...ok,
       fetchActive: () => Promise.resolve({ data: active }),
@@ -138,7 +145,12 @@ describe("download do treino", () => {
 
   it("sem ficha ativa no servidor, limpa a do aparelho", async () => {
     const database = await db();
-    const base = { database, now, fetchExercise: () => Promise.resolve(detail("e1")) };
+    const base = {
+      database,
+      now,
+      cacheMedia,
+      fetchExercise: () => Promise.resolve(detail("e1")),
+    };
     await downloadActiveMesocycle({
       ...base,
       fetchActive: () => Promise.resolve({ data: active }),
