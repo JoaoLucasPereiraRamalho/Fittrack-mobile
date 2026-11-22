@@ -6,6 +6,35 @@ export {
 } from "./anamnesis-draft";
 export { openDatabase, runInTransaction } from "./database";
 export {
+  deleteLocalSet,
+  finishLocalSession,
+  lastSetsOfExercise,
+  loadInProgressSession,
+  loadLocalSession,
+  saveLocalSet,
+  SessionInProgressError,
+  startLocalSession,
+  updateLocalItem,
+  type LocalExecutedSession,
+  type LocalItemState,
+  type LocalSet,
+  type SetInput,
+  type StartSessionInput,
+} from "./execution";
+export {
+  clearActiveMesocycle,
+  loadActiveMesocycle,
+  loadExercises,
+  loadPrescribedSession,
+  saveActiveMesocycle,
+  type ActiveMesocycle,
+  type GroupType,
+  type LocalExercise,
+  type LocalMesocycle,
+  type LocalPrescribedItem,
+  type LocalPrescribedSession,
+} from "./workout-plan";
+export {
   MigrationError,
   migrate,
   type Migration,

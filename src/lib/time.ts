@@ -7,3 +7,18 @@ export function formatDayTime(iso: string): string {
     minute: "2-digit",
   });
 }
+
+/**
+ * Dia local (AAAA-MM-DD) do instante no fuso IANA, gravado junto da sessão só para exibir e para o
+ * servidor conferir; quem decide o dia que vale é o servidor.
+ */
+export function localDateIn(instant: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(instant);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}

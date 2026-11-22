@@ -93,7 +93,6 @@ export const workoutAndOutbox: Migration = {
         load_kg REAL NOT NULL,
         reps INTEGER NOT NULL,
         actual_rest_seconds INTEGER,
-        rpe INTEGER,
         is_extra INTEGER NOT NULL DEFAULT 0,
         completed_at TEXT NOT NULL
       );
