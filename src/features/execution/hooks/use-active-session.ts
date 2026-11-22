@@ -11,6 +11,7 @@ import {
   type LocalPrescribedSession,
 } from "@/db";
 import { deviceTimeZone } from "@/lib/device-timezone";
+import { requestSync } from "@/sync";
 
 export const executionKeys = {
   all: ["execution"] as const,
@@ -61,10 +62,11 @@ export function useActiveSession() {
 
 export function useInvalidateExecution() {
   const queryClient = useQueryClient();
-  return useCallback(
-    () => queryClient.invalidateQueries({ queryKey: executionKeys.all }),
-    [queryClient],
-  );
+  // Toda ação do treino invalida a tela e pede o envio da fila (sem rede, só agenda).
+  return useCallback(() => {
+    requestSync();
+    return queryClient.invalidateQueries({ queryKey: executionKeys.all });
+  }, [queryClient]);
 }
 
 /** Começa o treino no aparelho (sem rede também). */

@@ -137,6 +137,17 @@ export async function requeueRejected(database?: LocalDatabase): Promise<void> {
   );
 }
 
+/** Quando a primeira pendente pode ser enviada de novo (ms), ou null se a fila está vazia. */
+export async function nextOutboxAttemptAt(
+  database?: LocalDatabase,
+): Promise<number | null> {
+  const db = await localDatabase(database);
+  const row = await db.getFirstAsync<{ next_attempt_at: number }>(
+    "SELECT next_attempt_at FROM outbox WHERE state = 'PENDING' ORDER BY seq LIMIT 1",
+  );
+  return row ? Number(row.next_attempt_at) : null;
+}
+
 export interface OutboxSummary {
   pending: number;
   rejected: number;

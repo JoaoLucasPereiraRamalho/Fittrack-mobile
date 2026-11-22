@@ -10,6 +10,7 @@ export {
   dueOutbox,
   listOutbox,
   markRejected,
+  nextOutboxAttemptAt,
   outboxSummary,
   removeFromOutbox,
   requeueRejected,
