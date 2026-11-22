@@ -1,4 +1,4 @@
-import { ResumeSessionCard } from "@/features/execution";
+import { ResumeSessionCard, SyncStatusBadge } from "@/features/execution";
 import { HomeScreen } from "@/features/home";
 import { NextWorkoutCard } from "@/features/workouts";
 
@@ -7,6 +7,7 @@ export default function HomeRoute() {
     <HomeScreen
       nextWorkout={
         <>
+          <SyncStatusBadge />
           <ResumeSessionCard />
           <NextWorkoutCard />
         </>

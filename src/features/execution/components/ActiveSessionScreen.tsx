@@ -10,6 +10,7 @@ import {
   progressOf,
   sessionTotals,
 } from "@/features/execution/progress";
+import { SyncStatusBadge } from "./SyncStatusBadge";
 
 /** Sessão em andamento: exercícios do dia com o progresso de cada um. Tudo do aparelho. */
 export function ActiveSessionScreen() {
@@ -49,6 +50,7 @@ export function ActiveSessionScreen() {
   const totals = sessionTotals(session, items);
   return (
     <Screen scroll>
+      <SyncStatusBadge />
       <View style={{ gap: theme.spacing.xs }}>
         <Text tone="textMuted" variant="caption">
           Treino em andamento
