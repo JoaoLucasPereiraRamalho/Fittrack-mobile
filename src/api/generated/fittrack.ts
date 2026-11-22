@@ -1630,6 +1630,272 @@ export type PrivacyAccessLog200 = {
   page: PrivacyAccessLog200Page;
 };
 
+export type StudentSessionsListParams = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  from?: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  to?: string;
+  /** @minLength 1 */
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type StudentSessionsList200DataItemClosedBy = typeof StudentSessionsList200DataItemClosedBy[keyof typeof StudentSessionsList200DataItemClosedBy] | null;
+
+
+export const StudentSessionsList200DataItemClosedBy = {
+  STUDENT: 'STUDENT',
+  SYSTEM: 'SYSTEM',
+} as const;
+
+export type StudentSessionsList200DataItemStatus = typeof StudentSessionsList200DataItemStatus[keyof typeof StudentSessionsList200DataItemStatus];
+
+
+export const StudentSessionsList200DataItemStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  FINISHED: 'FINISHED',
+} as const;
+
+export type StudentSessionsList200DataItem = {
+  closedBy: StudentSessionsList200DataItemClosedBy;
+  completedSets: number | null;
+  /** @nullable */
+  countedForGamification: boolean | null;
+  durationSeconds: number | null;
+  finishedAt: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  prescribedSets: number | null;
+  rpe: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startedAt: string;
+  status: StudentSessionsList200DataItemStatus;
+  /** @nullable */
+  volumeKg: number | null;
+  workoutName: string;
+};
+
+export type StudentSessionsList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type StudentSessionsList200 = {
+  data: StudentSessionsList200DataItem[];
+  page: StudentSessionsList200Page;
+};
+
+export type StudentSessionsActive200DataClosedBy = typeof StudentSessionsActive200DataClosedBy[keyof typeof StudentSessionsActive200DataClosedBy] | null;
+
+
+export const StudentSessionsActive200DataClosedBy = {
+  STUDENT: 'STUDENT',
+  SYSTEM: 'SYSTEM',
+} as const;
+
+export type StudentSessionsActive200DataExercisesItemExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+} | null;
+
+export type StudentSessionsActive200DataExercisesItemSetsItem = {
+  actualRestSeconds: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  completedAt: string;
+  isExtra: boolean;
+  loadKg: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  reps: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  setId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  setNumber: number;
+};
+
+export type StudentSessionsActive200DataExercisesItemStatus = typeof StudentSessionsActive200DataExercisesItemStatus[keyof typeof StudentSessionsActive200DataExercisesItemStatus];
+
+
+export const StudentSessionsActive200DataExercisesItemStatus = {
+  DONE: 'DONE',
+  PARTIAL: 'PARTIAL',
+  SKIPPED: 'SKIPPED',
+  SUBSTITUTED: 'SUBSTITUTED',
+  PENDING: 'PENDING',
+} as const;
+
+export type StudentSessionsActive200DataExercisesItemSubstitutedFrom = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+} | null;
+
+export type StudentSessionsActive200DataExercisesItem = {
+  exercise: StudentSessionsActive200DataExercisesItemExercise;
+  /** @nullable */
+  note: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  sets: StudentSessionsActive200DataExercisesItemSetsItem[];
+  status: StudentSessionsActive200DataExercisesItemStatus;
+  substitutedFrom: StudentSessionsActive200DataExercisesItemSubstitutedFrom;
+};
+
+export type StudentSessionsActive200DataStatus = typeof StudentSessionsActive200DataStatus[keyof typeof StudentSessionsActive200DataStatus];
+
+
+export const StudentSessionsActive200DataStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  FINISHED: 'FINISHED',
+} as const;
+
+export type StudentSessionsActive200Data = {
+  closedBy: StudentSessionsActive200DataClosedBy;
+  completedSets: number | null;
+  /** @nullable */
+  countedForGamification: boolean | null;
+  durationSeconds: number | null;
+  editableUntil: string | null;
+  exercises: StudentSessionsActive200DataExercisesItem[];
+  finishedAt: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  prescribedSets: number | null;
+  rpe: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startedAt: string;
+  status: StudentSessionsActive200DataStatus;
+  /** @nullable */
+  volumeKg: number | null;
+  workoutName: string;
+} | null;
+
+export type StudentSessionsActive200 = {
+  data: StudentSessionsActive200Data;
+};
+
+export type StudentSessionsDetail200DataClosedBy = typeof StudentSessionsDetail200DataClosedBy[keyof typeof StudentSessionsDetail200DataClosedBy] | null;
+
+
+export const StudentSessionsDetail200DataClosedBy = {
+  STUDENT: 'STUDENT',
+  SYSTEM: 'SYSTEM',
+} as const;
+
+export type StudentSessionsDetail200DataExercisesItemExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+} | null;
+
+export type StudentSessionsDetail200DataExercisesItemSetsItem = {
+  actualRestSeconds: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  completedAt: string;
+  isExtra: boolean;
+  loadKg: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  reps: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  setId: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  setNumber: number;
+};
+
+export type StudentSessionsDetail200DataExercisesItemStatus = typeof StudentSessionsDetail200DataExercisesItemStatus[keyof typeof StudentSessionsDetail200DataExercisesItemStatus];
+
+
+export const StudentSessionsDetail200DataExercisesItemStatus = {
+  DONE: 'DONE',
+  PARTIAL: 'PARTIAL',
+  SKIPPED: 'SKIPPED',
+  SUBSTITUTED: 'SUBSTITUTED',
+  PENDING: 'PENDING',
+} as const;
+
+export type StudentSessionsDetail200DataExercisesItemSubstitutedFrom = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+} | null;
+
+export type StudentSessionsDetail200DataExercisesItem = {
+  exercise: StudentSessionsDetail200DataExercisesItemExercise;
+  /** @nullable */
+  note: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  sets: StudentSessionsDetail200DataExercisesItemSetsItem[];
+  status: StudentSessionsDetail200DataExercisesItemStatus;
+  substitutedFrom: StudentSessionsDetail200DataExercisesItemSubstitutedFrom;
+};
+
+export type StudentSessionsDetail200DataStatus = typeof StudentSessionsDetail200DataStatus[keyof typeof StudentSessionsDetail200DataStatus];
+
+
+export const StudentSessionsDetail200DataStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  FINISHED: 'FINISHED',
+} as const;
+
+export type StudentSessionsDetail200Data = {
+  closedBy: StudentSessionsDetail200DataClosedBy;
+  completedSets: number | null;
+  /** @nullable */
+  countedForGamification: boolean | null;
+  durationSeconds: number | null;
+  editableUntil: string | null;
+  exercises: StudentSessionsDetail200DataExercisesItem[];
+  finishedAt: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  prescribedSets: number | null;
+  rpe: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startedAt: string;
+  status: StudentSessionsDetail200DataStatus;
+  /** @nullable */
+  volumeKg: number | null;
+  workoutName: string;
+};
+
+export type StudentSessionsDetail200 = {
+  data: StudentSessionsDetail200Data;
+};
+
 export type StudentWorkoutsListParams = {
   /** @maxLength 100 */
   search?: string;
@@ -1660,6 +1926,160 @@ export type StudentWorkoutsList200DataItem = {
 
 export type StudentWorkoutsList200 = {
   data: StudentWorkoutsList200DataItem[];
+};
+
+export type StudentSessionsTodayWorkout200DataActiveSession = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  startedAt: string;
+} | null;
+
+export type StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday = typeof StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday[keyof typeof StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday];
+
+
+export const StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday = {
+  MON: 'MON',
+  TUE: 'TUE',
+  WED: 'WED',
+  THU: 'THU',
+  FRI: 'FRI',
+  SAT: 'SAT',
+  SUN: 'SUN',
+} as const;
+
+export type StudentSessionsTodayWorkout200DataWeekFrequencyItem = {
+  isToday: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  trained: boolean;
+  weekday: StudentSessionsTodayWorkout200DataWeekFrequencyItemWeekday;
+};
+
+export type StudentSessionsTodayWorkout200DataWorkoutItemsItemExercise = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+  thumbnailUrl: string | null;
+} | null;
+
+export type StudentSessionsTodayWorkout200DataWorkoutItemsItemGroupType = typeof StudentSessionsTodayWorkout200DataWorkoutItemsItemGroupType[keyof typeof StudentSessionsTodayWorkout200DataWorkoutItemsItemGroupType];
+
+
+export const StudentSessionsTodayWorkout200DataWorkoutItemsItemGroupType = {
+  BISET: 'BISET',
+  SUPERSET: 'SUPERSET',
+  CIRCUIT: 'CIRCUIT',
+} as const;
+
+export type StudentSessionsTodayWorkout200DataWorkoutItemsItemGroup = {
+  key: string;
+  type: StudentSessionsTodayWorkout200DataWorkoutItemsItemGroupType;
+} | null;
+
+export type StudentSessionsTodayWorkout200DataWorkoutItemsItemPreviousSetsItem = {
+  loadKg: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  reps: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  setNumber: number;
+};
+
+export type StudentSessionsTodayWorkout200DataWorkoutItemsItem = {
+  /** @nullable */
+  cadence: string | null;
+  canSubstitute: boolean;
+  exercise: StudentSessionsTodayWorkout200DataWorkoutItemsItemExercise;
+  group: StudentSessionsTodayWorkout200DataWorkoutItemsItemGroup;
+  /** @nullable */
+  note: string | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedItemId: string;
+  previousSets: StudentSessionsTodayWorkout200DataWorkoutItemsItemPreviousSetsItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMax: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  repsMin: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  restSeconds: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  sets: number;
+};
+
+/**
+ * null sem ficha ativa
+ */
+export type StudentSessionsTodayWorkout200DataWorkout = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  estimatedMinutes: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  exerciseCount: number;
+  items: StudentSessionsTodayWorkout200DataWorkoutItemsItem[];
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  mesocycleId: string;
+  name: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  order: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  prescribedSessionId: string;
+  /** @nullable */
+  subtitle: string | null;
+} | null;
+
+export type StudentSessionsTodayWorkout200Data = {
+  activeSession: StudentSessionsTodayWorkout200DataActiveSession;
+  /**
+     * Preenchido a partir da Sprint 7
+     * @nullable
+     */
+  gamification: null;
+  greetingName: string;
+  /**
+     * Preenchido a partir da Sprint 6
+     * @nullable
+     */
+  lastTrainerMessage: null;
+  weekFrequency: StudentSessionsTodayWorkout200DataWeekFrequencyItem[];
+  /** null sem ficha ativa */
+  workout: StudentSessionsTodayWorkout200DataWorkout;
+};
+
+export type StudentSessionsTodayWorkout200 = {
+  data: StudentSessionsTodayWorkout200Data;
 };
 
 export type StudentWorkoutsDetail200DataItemsItemExerciseEquipment = {
@@ -3317,6 +3737,121 @@ export type StudentProfileUpdateNote200 = {
   data: StudentProfileUpdateNote200Data;
 };
 
+export type SyncPushMutationsBodyMutationsItemPayload = {[key: string]: unknown};
+
+export type SyncPushMutationsBodyMutationsItemType = typeof SyncPushMutationsBodyMutationsItemType[keyof typeof SyncPushMutationsBodyMutationsItemType];
+
+
+export const SyncPushMutationsBodyMutationsItemType = {
+  SESSION_START: 'SESSION_START',
+  SET_UPSERT: 'SET_UPSERT',
+  SET_DELETE: 'SET_DELETE',
+  EXERCISE_NOTE: 'EXERCISE_NOTE',
+  EXERCISE_SUBSTITUTE: 'EXERCISE_SUBSTITUTE',
+  EXERCISE_SKIP: 'EXERCISE_SKIP',
+  SESSION_FINISH: 'SESSION_FINISH',
+  SESSION_DELETE: 'SESSION_DELETE',
+  BODY_MEASUREMENT_ADD: 'BODY_MEASUREMENT_ADD',
+  MESSAGE_SEND: 'MESSAGE_SEND',
+} as const;
+
+export type SyncPushMutationsBodyMutationsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  clientMutationId: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  occurredAt: string;
+  payload: SyncPushMutationsBodyMutationsItemPayload;
+  type: SyncPushMutationsBodyMutationsItemType;
+};
+
+export type SyncPushMutationsBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  deviceId: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  mutations: SyncPushMutationsBodyMutationsItem[];
+};
+
+export type SyncPushMutations200DataResultsItemError = {
+  code: string;
+  details: unknown[];
+  message: string;
+};
+
+export type SyncPushMutations200DataResultsItemSessionSummaryPersonalRecordsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  type: 'LOAD';
+  valueKg: number;
+};
+
+export type SyncPushMutations200DataResultsItemSessionSummaryUnlockedBadgesItem = {
+  icon: string;
+  key: string;
+  name: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  unlockedAt: string;
+};
+
+export type SyncPushMutations200DataResultsItemSessionSummary = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completedSets: number;
+  /**
+     * null até a gamificação avaliar a sessão
+     * @nullable
+     */
+  countedForGamification: boolean | null;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  durationSeconds: number;
+  /** @nullable */
+  notCountedReason: string | null;
+  pendingConfirmations: unknown[];
+  personalRecords: SyncPushMutations200DataResultsItemSessionSummaryPersonalRecordsItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  prescribedSets: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  unlockedBadges: SyncPushMutations200DataResultsItemSessionSummaryUnlockedBadgesItem[];
+  volumeKg: number;
+};
+
+export type SyncPushMutations200DataResultsItemStatus = typeof SyncPushMutations200DataResultsItemStatus[keyof typeof SyncPushMutations200DataResultsItemStatus];
+
+
+export const SyncPushMutations200DataResultsItemStatus = {
+  APPLIED: 'APPLIED',
+  DUPLICATE: 'DUPLICATE',
+  REJECTED: 'REJECTED',
+  DEFERRED: 'DEFERRED',
+} as const;
+
+export type SyncPushMutations200DataResultsItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  clientMutationId: string;
+  error?: SyncPushMutations200DataResultsItemError;
+  sessionSummary?: SyncPushMutations200DataResultsItemSessionSummary;
+  status: SyncPushMutations200DataResultsItemStatus;
+};
+
+export type SyncPushMutations200Data = {
+  results: SyncPushMutations200DataResultsItem[];
+};
+
+export type SyncPushMutations200 = {
+  data: SyncPushMutations200Data;
+};
+
 export type TemplatesList200DataItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
@@ -4748,6 +5283,88 @@ export const privacyAccessLog = async (params?: PrivacyAccessLogParams, options?
 
 
 
+export const getStudentSessionsListUrl = (params?: StudentSessionsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/sessions?${stringifiedParams}` : `/me/sessions`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Histórico de sessões finalizadas, mais recentes primeiro
+ */
+export const studentSessionsList = async (params?: StudentSessionsListParams, options?: Parameters<typeof apiFetch>[1]): Promise<StudentSessionsList200> => {
+
+  return apiFetch<StudentSessionsList200>(getStudentSessionsListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentSessionsActiveUrl = () => {
+
+
+
+
+  return `/me/sessions/active`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Sessão em andamento, série a série (null se não há)
+ */
+export const studentSessionsActive = async ( options?: Parameters<typeof apiFetch>[1]): Promise<StudentSessionsActive200> => {
+
+  return apiFetch<StudentSessionsActive200>(getStudentSessionsActiveUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentSessionsDetailUrl = (sessionId: string,) => {
+
+
+
+
+  return `/me/sessions/${sessionId}`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Detalhe série a série de uma sessão
+ */
+export const studentSessionsDetail = async (sessionId: string, options?: Parameters<typeof apiFetch>[1]): Promise<StudentSessionsDetail200> => {
+
+  return apiFetch<StudentSessionsDetail200>(getStudentSessionsDetailUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getStudentWorkoutsListUrl = (params?: StudentWorkoutsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -4770,6 +5387,31 @@ export const getStudentWorkoutsListUrl = (params?: StudentWorkoutsListParams,) =
 export const studentWorkoutsList = async (params?: StudentWorkoutsListParams, options?: Parameters<typeof apiFetch>[1]): Promise<StudentWorkoutsList200> => {
 
   return apiFetch<StudentWorkoutsList200>(getStudentWorkoutsListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getStudentSessionsTodayWorkoutUrl = () => {
+
+
+
+
+  return `/me/workouts/today`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Tela inicial: o treino da vez, a semana e a sessão em andamento
+ */
+export const studentSessionsTodayWorkout = async ( options?: Parameters<typeof apiFetch>[1]): Promise<StudentSessionsTodayWorkout200> => {
+
+  return apiFetch<StudentSessionsTodayWorkout200>(getStudentSessionsTodayWorkoutUrl(),
   {
     ...options,
     method: 'GET'
@@ -5360,6 +6002,31 @@ export const studentProfileUpdateNote = async (studentId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(studentProfileUpdateNoteBody)
+  }
+);}
+
+
+
+export const getSyncPushMutationsUrl = () => {
+
+
+
+
+  return `/sync/push`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Envia mutações da execução em lote (idempotente por clientMutationId)
+ */
+export const syncPushMutations = async (syncPushMutationsBody: SyncPushMutationsBody, options?: Parameters<typeof apiFetch>[1]): Promise<SyncPushMutations200> => {
+
+  return apiFetch<SyncPushMutations200>(getSyncPushMutationsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(syncPushMutationsBody)
   }
 );}
 

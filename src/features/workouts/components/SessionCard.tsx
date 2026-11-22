@@ -1,19 +1,21 @@
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui";
+import type { LocalExercise, LocalPrescribedSession } from "@/db";
 import { minTouchTarget, useTheme } from "@/theme";
-import type { MesocycleSession } from "@/features/workouts/api/use-workouts";
 import { muscleGroupsOf, sessionSummary } from "@/features/workouts/format";
 
 export function SessionCard({
   session,
+  exercises,
   highlight,
 }: {
-  session: MesocycleSession;
+  session: LocalPrescribedSession;
+  exercises: Map<string, LocalExercise>;
   highlight?: string;
 }) {
   const theme = useTheme();
-  const groups = muscleGroupsOf(session);
+  const groups = muscleGroupsOf(session, exercises);
   const summary = sessionSummary(session.items.length, session.estimatedMinutes);
   return (
     <Pressable
@@ -22,7 +24,7 @@ export function SessionCard({
         .filter(Boolean)
         .join(", ")}
       accessibilityRole="button"
-      onPress={() => router.push(`/treino/${session.prescribedSessionId}`)}
+      onPress={() => router.push(`/treino/${session.id}`)}
       style={({ pressed }) => ({
         minHeight: minTouchTarget,
         gap: theme.spacing.xs,

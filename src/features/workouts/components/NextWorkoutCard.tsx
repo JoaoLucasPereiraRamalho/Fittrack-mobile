@@ -1,30 +1,28 @@
 import { View } from "react-native";
-import { ApiError } from "@/api/errors";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Text } from "@/components/ui";
 import { useTheme } from "@/theme";
-import { useActiveMesocycle } from "@/features/workouts/api/use-workouts";
+import { useLocalWorkout } from "@/features/workouts/hooks/use-local-workout";
 import { SessionCard } from "./SessionCard";
 
 /**
- * O treino da vez no Início. Sugestão simples, até a execução existir: a primeira sessão da
- * rotação. TODO(contrato): trocar por GET /me/workouts/today (Sprint 5), que sabe qual vem.
+ * O treino da vez no Início, lido do aparelho. Sugestão simples: a primeira sessão da rotação.
+ * TODO(contrato): a rotação de verdade vem de GET /me/workouts/today (FT-32).
  */
 export function NextWorkoutCard() {
   const theme = useTheme();
-  const mesocycle = useActiveMesocycle();
+  const mesocycle = useLocalWorkout();
 
   if (mesocycle.isPending) return <LoadingState message="Carregando seu treino" />;
   if (mesocycle.isError) {
     return (
       <ErrorState
-        description="Não foi possível carregar seu treino."
+        description="Não foi possível abrir o treino salvo no aparelho."
         onRetry={() => void mesocycle.refetch()}
-        traceId={mesocycle.error instanceof ApiError ? mesocycle.error.requestId : null}
       />
     );
   }
-  const next = mesocycle.data?.sessions[0];
+  const next = mesocycle.data?.mesocycle.sessions[0];
   if (!mesocycle.data || !next) {
     return (
       <EmptyState
@@ -36,7 +34,11 @@ export function NextWorkoutCard() {
   return (
     <View style={{ gap: theme.spacing.sm }}>
       <Text variant="subtitle">Treino da vez</Text>
-      <SessionCard highlight={mesocycle.data.name} session={next} />
+      <SessionCard
+        exercises={mesocycle.data.exercises}
+        highlight={mesocycle.data.mesocycle.name}
+        session={next}
+      />
     </View>
   );
 }

@@ -1,13 +1,17 @@
-import type { MesocycleSession, WorkoutItem } from "./api/use-workouts";
+import type { LocalExercise, LocalPrescribedItem, LocalPrescribedSession } from "@/db";
 
 const plural = (count: number, one: string, many: string) =>
   `${count} ${count === 1 ? one : many}`;
 
 /** Grupamentos da sessão, na ordem em que aparecem (só para exibir). */
-export function muscleGroupsOf(session: MesocycleSession): string[] {
-  const labels = session.items.flatMap((item) =>
-    item.exercise ? [item.exercise.muscleGroup.label] : [],
-  );
+export function muscleGroupsOf(
+  session: LocalPrescribedSession,
+  exercises: Map<string, LocalExercise>,
+): string[] {
+  const labels = session.items.flatMap((item) => {
+    const exercise = exercises.get(item.exerciseId);
+    return exercise ? [exercise.muscleGroup] : [];
+  });
   return [...new Set(labels)];
 }
 
@@ -18,13 +22,15 @@ export function sessionSummary(
   return `${plural(exerciseCount, "exercício", "exercícios")} · cerca de ${estimatedMinutes} min`;
 }
 
-export function prescriptionOf(item: WorkoutItem): string {
-  const reps =
-    item.repsMin === item.repsMax
-      ? `${item.repsMin}`
-      : `${item.repsMin}–${item.repsMax}`;
+export function repsOf(item: Pick<LocalPrescribedItem, "repsMin" | "repsMax">): string {
+  return item.repsMin === item.repsMax
+    ? `${item.repsMin}`
+    : `${item.repsMin}–${item.repsMax}`;
+}
+
+export function prescriptionOf(item: LocalPrescribedItem): string {
   return [
-    `${item.sets} × ${reps}`,
+    `${item.sets} × ${repsOf(item)}`,
     `${item.restSeconds} s de descanso`,
     item.cadence ? `cadência ${item.cadence}` : null,
   ]
@@ -38,6 +44,6 @@ const GROUP_LABELS = {
   CIRCUIT: "Circuito",
 } as const;
 
-export function groupLabel(item: WorkoutItem): string | null {
+export function groupLabel(item: LocalPrescribedItem): string | null {
   return item.group ? GROUP_LABELS[item.group.type] : null;
 }

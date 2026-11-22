@@ -2,6 +2,7 @@ import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/tabs";
 import { LoadingState } from "@/components/states";
 import { useAccessGate } from "@/core/session";
+import { WorkoutSync } from "@/features/workouts";
 import { useTheme } from "@/theme";
 
 const tabs = [
@@ -20,22 +21,25 @@ export default function TabsLayout() {
   if (gate === "denied") return <Redirect href="/login" />;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarStyle: { backgroundColor: theme.colors.surface },
-        tabBarLabelStyle: theme.typography.caption,
-      }}
-    >
-      {tabs.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{ title: tab.title, tabBarAccessibilityLabel: tab.title }}
-        />
-      ))}
-    </Tabs>
+    <>
+      <WorkoutSync />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: theme.colors.primary,
+          tabBarInactiveTintColor: theme.colors.textMuted,
+          tabBarStyle: { backgroundColor: theme.colors.surface },
+          tabBarLabelStyle: theme.typography.caption,
+        }}
+      >
+        {tabs.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{ title: tab.title, tabBarAccessibilityLabel: tab.title }}
+          />
+        ))}
+      </Tabs>
+    </>
   );
 }

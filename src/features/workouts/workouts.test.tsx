@@ -62,22 +62,45 @@ const activeMesocycle = {
       subtitle: null,
       order: 2,
       estimatedMinutes: 12,
-      items: [item(1, bench)],
+      items: [{ ...item(1, bench), prescribedItemId: "i3" }],
     },
   ],
 };
 
-type Handler = (path: string) => Response | undefined;
-function mockApi(handler: Handler) {
+const exerciseDetail = (exercise: ReturnType<typeof card>) => ({
+  ...exercise,
+  scope: "BASE",
+  videoUrl: null,
+  mediaUrl: null,
+  mediaType: null,
+  instructions: ["Mantenha os cotovelos fixos."],
+  badgeKey: null,
+  inUse: false,
+  alternatives: [],
+});
+
+let active: typeof activeMesocycle | null = activeMesocycle;
+let online = true;
+
+function mockApi() {
   return jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+    if (!online) return Promise.reject(new TypeError("Network request failed"));
     const path = new URL(String(input)).pathname.replace(/^\/v1/, "");
+    if (path === "/me/mesocycle/active")
+      return Promise.resolve(jsonResponse(200, { data: active }));
+    const exercise = [bench, triceps].find((e) => path === `/exercises/${e.id}`);
     return Promise.resolve(
-      handler(path) ?? jsonResponse(404, { error: { code: "NOT_FOUND" } }),
+      exercise
+        ? jsonResponse(200, { data: exerciseDetail(exercise) })
+        : jsonResponse(404, { error: { code: "NOT_FOUND" } }),
     );
   });
 }
 
 beforeEach(async () => {
+  active = activeMesocycle;
+  online = true;
+  mockApi();
   appEnv.devBypassAuth = false;
   await startSession(
     { accessToken: fakeAccessToken("u1"), refreshToken: "r1" },
@@ -94,13 +117,8 @@ afterAll(() => {
   appEnv.devBypassAuth = originalBypass;
 });
 
-describe("treinos", () => {
-  it("lista as sessões da ficha ativa com grupamentos, exercícios e tempo", async () => {
-    mockApi((path) =>
-      path === "/me/mesocycle/active"
-        ? jsonResponse(200, { data: activeMesocycle })
-        : undefined,
-    );
+describe("treinos (lidos do aparelho)", () => {
+  it("baixa a ficha ao abrir e lista as sessões com grupamentos, exercícios e tempo", async () => {
     await renderRouter("./app", { initialUrl: "/treinos" });
 
     expect(
@@ -109,71 +127,30 @@ describe("treinos", () => {
     expect(screen.getByText("Peito · Tríceps")).toBeOnTheScreen();
     expect(screen.getByText("2 exercícios · cerca de 25 min")).toBeOnTheScreen();
     expect(screen.getByText("1 exercício · cerca de 12 min")).toBeOnTheScreen();
+    expect(screen.getByText(/^Treino atualizado em /)).toBeOnTheScreen();
   });
 
   it("sem ficha ativa mostra o estado vazio", async () => {
-    mockApi((path) =>
-      path === "/me/mesocycle/active" ? jsonResponse(200, { data: null }) : undefined,
-    );
+    active = null;
     await renderRouter("./app", { initialUrl: "/treinos" });
 
     expect(await screen.findByText("Nenhum treino ativo")).toBeOnTheScreen();
   });
 
-  it("erro ao carregar permite tentar de novo", async () => {
-    let fail = true;
-    mockApi((path) =>
-      path === "/me/mesocycle/active"
-        ? fail
-          ? jsonResponse(429, { error: { code: "RATE_LIMITED", traceId: "t-9" } })
-          : jsonResponse(200, { data: null })
-        : undefined,
-    );
+  it("modo avião: atualizar falha, avisa e continua mostrando o treino salvo", async () => {
     await renderRouter("./app", { initialUrl: "/treinos" });
+    expect(await screen.findByText("Peito · Tríceps")).toBeOnTheScreen();
+
+    online = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Atualizar treino" }));
 
     expect(
-      await screen.findByText("Não foi possível carregar seus treinos."),
+      await screen.findByText("Sem conexão. Mostrando o treino salvo no aparelho."),
     ).toBeOnTheScreen();
-    fail = false;
-    await fireEvent.press(screen.getByRole("button", { name: /Tentar/ }));
-    expect(await screen.findByText("Nenhum treino ativo")).toBeOnTheScreen();
+    expect(screen.getByText("Peito · Tríceps")).toBeOnTheScreen();
   });
 
-  it("abre a sessão e, dela, o detalhe do exercício", async () => {
-    const session = activeMesocycle.sessions[0]!;
-    mockApi((path) => {
-      if (path === "/me/mesocycle/active")
-        return jsonResponse(200, { data: activeMesocycle });
-      if (path === "/me/workouts/s1")
-        return jsonResponse(200, {
-          data: {
-            prescribedSessionId: "s1",
-            name: session.name,
-            subtitle: session.subtitle,
-            order: 1,
-            estimatedMinutes: 25,
-            exerciseCount: 2,
-            mesocycleId: "m1",
-            mesocycleName: "Hipertrofia ABC",
-            items: session.items,
-          },
-        });
-      if (path === "/exercises/e2")
-        return jsonResponse(200, {
-          data: {
-            ...triceps,
-            scope: "BASE",
-            videoUrl: null,
-            mediaUrl: null,
-            mediaType: null,
-            instructions: [],
-            badgeKey: null,
-            inUse: false,
-            alternatives: [],
-          },
-        });
-      return undefined;
-    });
+  it("abre a sessão salva e, dela, o detalhe do exercício", async () => {
     const router = await renderRouter("./app", { initialUrl: "/treinos" });
 
     await fireEvent.press(await screen.findByRole("button", { name: /^Treino A/ }));
@@ -188,8 +165,7 @@ describe("treinos", () => {
     ).toBeOnTheScreen();
   });
 
-  it("sessão fora do treino ativo é não encontrada", async () => {
-    mockApi(() => undefined);
+  it("sessão que não está no aparelho é não encontrada", async () => {
     await renderRouter("./app", { initialUrl: "/treino/zz" });
     expect(await screen.findByText("Sessão não encontrada")).toBeOnTheScreen();
   });
