@@ -6,6 +6,7 @@ import {
   type LocalDatabase,
   type OutboxSummary,
 } from "@/db";
+import { pullChanges, type PullReport } from "./pull";
 import { pushPending, type PushDeps, type SessionSummary } from "./push";
 
 export interface SyncState extends OutboxSummary {
@@ -42,7 +43,11 @@ export class SyncEngine {
   private unsubscribeNetInfo: (() => void) | null = null;
 
   constructor(
-    private readonly deps: Partial<PushDeps> & { database?: LocalDatabase } = {},
+    private readonly deps: Partial<PushDeps> & {
+      database?: LocalDatabase;
+      /** Depois de enviar, traz o que mudou no servidor (FT-35). */
+      pull?: () => Promise<PullReport>;
+    } = {},
   ) {}
 
   start(): void {
@@ -109,6 +114,9 @@ export class SyncEngine {
           for (const summary of report.summaries) {
             for (const listener of this.summaryListeners) listener(summary);
           }
+          // Só depois do envio: o servidor já tem o que o aparelho fez e pode mandar o resto.
+          if (!report.failed)
+            await (this.deps.pull ?? pullChanges)().catch(() => undefined);
         }
       } catch {
         // Falha do próprio aparelho (SQLite): a fila continua e a rodada periódica tenta de novo.

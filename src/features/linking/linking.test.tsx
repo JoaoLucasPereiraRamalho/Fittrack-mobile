@@ -103,24 +103,29 @@ describe("convite pelo link", () => {
 
   it("aluno logado confirma e o vínculo é criado", async () => {
     await loginAsStudent();
-    const fetchSpy = jest
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(resolved())
-      .mockResolvedValueOnce(
-        jsonResponse(201, {
-          data: {
-            id: "link-1",
-            status: "ACTIVE",
-            startedAt: "2026-11-21T12:00:00.000Z",
-            trainer: {
-              id: "t1",
-              name: "Marina Duarte",
-              cref: "012345-G/SP",
-              specialties: [],
+    // Por caminho: com a sessão aberta, o app também sincroniza (pull) em segundo plano.
+    const fetchSpy = jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.includes("/invites/resolve")) return Promise.resolve(resolved());
+      if (url.endsWith("/invites/accept")) {
+        return Promise.resolve(
+          jsonResponse(201, {
+            data: {
+              id: "link-1",
+              status: "ACTIVE",
+              startedAt: "2026-11-21T12:00:00.000Z",
+              trainer: {
+                id: "t1",
+                name: "Marina Duarte",
+                cref: "012345-G/SP",
+                specialties: [],
+              },
             },
-          },
-        }),
-      );
+          }),
+        );
+      }
+      return Promise.reject(new TypeError("offline"));
+    });
     const router = await renderRouter("./app", { initialUrl: "/convite/tok-123" });
 
     await fireEvent.press(
@@ -130,7 +135,10 @@ describe("convite pelo link", () => {
     expect(
       await screen.findByRole("header", { name: "Vínculo confirmado" }),
     ).toBeOnTheScreen();
-    const [url, init] = fetchSpy.mock.calls[1] ?? [];
+    const [url, init] =
+      fetchSpy.mock.calls.find(([input]) =>
+        String(input).endsWith("/invites/accept"),
+      ) ?? [];
     expect(url).toBe("http://localhost:3000/v1/invites/accept");
     expect(init?.body).toBe(JSON.stringify({ inviteId: INVITE_ID }));
     expect(new Headers(init?.headers).get("Authorization")).toMatch(/^Bearer /);
@@ -141,10 +149,13 @@ describe("convite pelo link", () => {
 
   it("aluno já vinculado vê o motivo pelo código do erro", async () => {
     await loginAsStudent();
-    jest
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(resolved())
-      .mockResolvedValueOnce(inviteError(409, "ALREADY_LINKED"));
+    jest.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.includes("/invites/resolve")) return Promise.resolve(resolved());
+      if (url.endsWith("/invites/accept"))
+        return Promise.resolve(inviteError(409, "ALREADY_LINKED"));
+      return Promise.reject(new TypeError("offline"));
+    });
     await renderRouter("./app", { initialUrl: "/convite/tok-123" });
 
     await fireEvent.press(

@@ -327,6 +327,141 @@ export type ConfigGet200 = {
   data: ConfigGet200Data;
 };
 
+export type DashboardGet200DataAgendaItemStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type DashboardGet200DataAgendaItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  date: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  mesocycleId: string;
+  mesocycleName: string;
+  student: DashboardGet200DataAgendaItemStudent;
+  type: 'MESOCYCLE_EXPIRING';
+};
+
+export type DashboardGet200DataAlertsItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  occurredAt: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  rpe: number;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  student: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+  type: 'HIGH_RPE';
+} | {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  daysSinceLastWorkout: number;
+  student: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+  type: 'INACTIVE_4_DAYS';
+} | {
+  student: {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+  type: 'NO_MESOCYCLE_NEXT_WEEK';
+};
+
+export type DashboardGet200DataCardsActiveStudents = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  value: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  variationThisMonth: number;
+};
+
+export type DashboardGet200DataCardsAverageWeeklyFrequency = {
+  unit: 'DAYS';
+  value: number;
+};
+
+export type DashboardGet200DataCardsExpiringMesocycles = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  count: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  withinDays: number;
+};
+
+export type DashboardGet200DataCardsWorkoutsToday = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completed: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  expected: number;
+};
+
+export type DashboardGet200DataCards = {
+  activeStudents: DashboardGet200DataCardsActiveStudents;
+  averageWeeklyFrequency: DashboardGet200DataCardsAverageWeeklyFrequency;
+  expiringMesocycles: DashboardGet200DataCardsExpiringMesocycles;
+  /**
+     * Preenchido quando o chat existir
+     * @nullable
+     */
+  unreadMessages: null;
+  workoutsToday: DashboardGet200DataCardsWorkoutsToday;
+};
+
+export type DashboardGet200DataRecentActivitiesItemStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type DashboardGet200DataRecentActivitiesItem = {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  finishedAt: string;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  student: DashboardGet200DataRecentActivitiesItemStudent;
+  workoutName: string;
+};
+
+export type DashboardGet200Data = {
+  agenda: DashboardGet200DataAgendaItem[];
+  alerts: DashboardGet200DataAlertsItem[];
+  cards: DashboardGet200DataCards;
+  recentActivities: DashboardGet200DataRecentActivitiesItem[];
+};
+
+export type DashboardGet200 = {
+  data: DashboardGet200Data;
+};
+
 export type ExercisesListParams = {
   /**
    * @minimum 1
@@ -1628,6 +1763,167 @@ export type PrivacyAccessLog200Page = {
 export type PrivacyAccessLog200 = {
   data: PrivacyAccessLog200DataItem[];
   page: PrivacyAccessLog200Page;
+};
+
+export type ProgressMineParams = {
+  metric?: ProgressMineMetric;
+  period?: ProgressMinePeriod;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId?: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  muscleGroup?: string;
+};
+
+export type ProgressMineMetric = typeof ProgressMineMetric[keyof typeof ProgressMineMetric];
+
+
+export const ProgressMineMetric = {
+  VOLUME: 'VOLUME',
+  LOAD: 'LOAD',
+  ONE_RM: 'ONE_RM',
+} as const;
+
+export type ProgressMinePeriod = typeof ProgressMinePeriod[keyof typeof ProgressMinePeriod];
+
+
+export const ProgressMinePeriod = {
+  '4W': '4W',
+  '3M': '3M',
+  '6M': '6M',
+  ALL: 'ALL',
+} as const;
+
+export type ProgressMine200DataAvailableExercisesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type ProgressMine200DataCardsOneRmItemReason = typeof ProgressMine200DataCardsOneRmItemReason[keyof typeof ProgressMine200DataCardsOneRmItemReason] | null;
+
+
+export const ProgressMine200DataCardsOneRmItemReason = {
+  INSUFFICIENT_DATA: 'INSUFFICIENT_DATA',
+} as const;
+
+export type ProgressMine200DataCardsOneRmItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  exerciseName: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  missingExecutions: number;
+  reason: ProgressMine200DataCardsOneRmItemReason;
+  /** @nullable */
+  valueKg: number | null;
+};
+
+export type ProgressMine200DataCards = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completedSessionsThisMonth: number;
+  oneRm: ProgressMine200DataCardsOneRmItem[];
+};
+
+export type ProgressMine200DataEstimatedOneRepMaxBasedOn = {
+  loadKg: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  reps: number;
+} | null;
+
+export type ProgressMine200DataEstimatedOneRepMaxReason = typeof ProgressMine200DataEstimatedOneRepMaxReason[keyof typeof ProgressMine200DataEstimatedOneRepMaxReason] | null;
+
+
+export const ProgressMine200DataEstimatedOneRepMaxReason = {
+  INSUFFICIENT_DATA: 'INSUFFICIENT_DATA',
+} as const;
+
+/**
+ * Só com exerciseId (LOAD ou ONE_RM)
+ */
+export type ProgressMine200DataEstimatedOneRepMax = {
+  basedOn: ProgressMine200DataEstimatedOneRepMaxBasedOn;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  missingExecutions: number;
+  reason: ProgressMine200DataEstimatedOneRepMaxReason;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  requiredExecutions: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  validExecutions: number;
+  /**
+     * Estimativa (Epley); null sem base mínima
+     * @nullable
+     */
+  valueKg: number | null;
+} | null;
+
+export type ProgressMine200DataMetric = typeof ProgressMine200DataMetric[keyof typeof ProgressMine200DataMetric];
+
+
+export const ProgressMine200DataMetric = {
+  VOLUME: 'VOLUME',
+  LOAD: 'LOAD',
+  ONE_RM: 'ONE_RM',
+} as const;
+
+export type ProgressMine200DataPeriod = typeof ProgressMine200DataPeriod[keyof typeof ProgressMine200DataPeriod];
+
+
+export const ProgressMine200DataPeriod = {
+  '4W': '4W',
+  '3M': '3M',
+  '6M': '6M',
+  ALL: 'ALL',
+} as const;
+
+export type ProgressMine200DataPointsItem = {
+  label: string;
+  /**
+     * null: semana sem dado (carga)
+     * @nullable
+     */
+  value: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+export type ProgressMine200Data = {
+  availableExercises: ProgressMine200DataAvailableExercisesItem[];
+  cards: ProgressMine200DataCards;
+  /** Só com exerciseId (LOAD ou ONE_RM) */
+  estimatedOneRepMax: ProgressMine200DataEstimatedOneRepMax;
+  metric: ProgressMine200DataMetric;
+  period: ProgressMine200DataPeriod;
+  points: ProgressMine200DataPointsItem[];
+  unit: 'KG';
+  variationComparedTo: 'PREVIOUS_PERIOD';
+  /** @nullable */
+  variationPercent: number | null;
+};
+
+export type ProgressMine200 = {
+  data: ProgressMine200Data;
 };
 
 export type StudentSessionsListParams = {
@@ -3336,6 +3632,61 @@ export type NotificationsUnreadCount200 = {
   data: NotificationsUnreadCount200Data;
 };
 
+export type TimelineListParams = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  studentId?: string;
+  /** @minLength 1 */
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type TimelineList200DataItemStudent = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type TimelineList200DataItem = {
+  durationSeconds: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  finishedAt: string;
+  hasNotes: boolean;
+  hasSubstitutions: boolean;
+  /** RPE 9 ou 10 */
+  highRpe: boolean;
+  /**
+     * Dia local do aluno em que a sessão começou
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$
+     */
+  localDate: string;
+  rpe: number | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  student: TimelineList200DataItemStudent;
+  /** @nullable */
+  volumeKg: number | null;
+  workoutName: string;
+};
+
+export type TimelineList200Page = {
+  hasMore: boolean;
+  limit: number;
+  /**
+     * Opaco; envie em ?cursor=
+     * @nullable
+     */
+  nextCursor: string | null;
+};
+
+export type TimelineList200 = {
+  data: TimelineList200DataItem[];
+  page: TimelineList200Page;
+};
+
 export type StudentsListListParams = {
   /**
    * @minimum 1
@@ -3355,6 +3706,7 @@ export type StudentsListListStatus = typeof StudentsListListStatus[keyof typeof 
 
 export const StudentsListListStatus = {
   ACTIVE: 'ACTIVE',
+  ALERT: 'ALERT',
   INACTIVE: 'INACTIVE',
 } as const;
 
@@ -3364,6 +3716,8 @@ export type StudentsListListSort = typeof StudentsListListSort[keyof typeof Stud
 export const StudentsListListSort = {
   name: 'name',
   lastAccessAt: 'lastAccessAt',
+  lastWorkoutAt: 'lastWorkoutAt',
+  status: 'status',
 } as const;
 
 /**
@@ -3378,14 +3732,25 @@ export const StudentsListList200DataItemLinkStatus = {
 } as const;
 
 /**
- * Provisório até a Sprint 6
+ * Calculado no servidor
  */
 export type StudentsListList200DataItemStatus = typeof StudentsListList200DataItemStatus[keyof typeof StudentsListList200DataItemStatus];
 
 
 export const StudentsListList200DataItemStatus = {
   ACTIVE: 'ACTIVE',
+  ALERT: 'ALERT',
   INACTIVE: 'INACTIVE',
+} as const;
+
+export type StudentsListList200DataItemStatusReason = typeof StudentsListList200DataItemStatusReason[keyof typeof StudentsListList200DataItemStatusReason] | null;
+
+
+export const StudentsListList200DataItemStatusReason = {
+  HIGH_RPE: 'HIGH_RPE',
+  NO_WORKOUT_4_6_DAYS: 'NO_WORKOUT_4_6_DAYS',
+  NO_WORKOUT_7_DAYS: 'NO_WORKOUT_7_DAYS',
+  LINK_ENDED: 'LINK_ENDED',
 } as const;
 
 export type StudentsListList200DataItem = {
@@ -3395,14 +3760,16 @@ export type StudentsListList200DataItem = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   id: string;
   lastAccessAt: string | null;
+  lastWorkoutAt: string | null;
   linkEndedAt: string | null;
   /** ENDED só no filtro de inativos */
   linkStatus: StudentsListList200DataItemLinkStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   linkedSince: string;
   name: string;
-  /** Provisório até a Sprint 6 */
+  /** Calculado no servidor */
   status: StudentsListList200DataItemStatus;
+  statusReason: StudentsListList200DataItemStatusReason;
 };
 
 export type StudentsListList200Page = {
@@ -3447,14 +3814,25 @@ export type StudentProfileSummary200DataLink = {
 };
 
 /**
- * Provisório até a Sprint 6
+ * Calculado no servidor
  */
 export type StudentProfileSummary200DataStatus = typeof StudentProfileSummary200DataStatus[keyof typeof StudentProfileSummary200DataStatus];
 
 
 export const StudentProfileSummary200DataStatus = {
   ACTIVE: 'ACTIVE',
+  ALERT: 'ALERT',
   INACTIVE: 'INACTIVE',
+} as const;
+
+export type StudentProfileSummary200DataStatusReason = typeof StudentProfileSummary200DataStatusReason[keyof typeof StudentProfileSummary200DataStatusReason] | null;
+
+
+export const StudentProfileSummary200DataStatusReason = {
+  HIGH_RPE: 'HIGH_RPE',
+  NO_WORKOUT_4_6_DAYS: 'NO_WORKOUT_4_6_DAYS',
+  NO_WORKOUT_7_DAYS: 'NO_WORKOUT_7_DAYS',
+  LINK_ENDED: 'LINK_ENDED',
 } as const;
 
 export type StudentProfileSummary200Data = {
@@ -3476,12 +3854,14 @@ export type StudentProfileSummary200Data = {
      * @nullable
      */
   lastSession: null;
+  lastWorkoutAt: string | null;
   latestMeasurement: StudentProfileSummary200DataLatestMeasurement;
   level: StudentProfileSummary200DataLevel;
   link: StudentProfileSummary200DataLink;
   name: string;
-  /** Provisório até a Sprint 6 */
+  /** Calculado no servidor */
   status: StudentProfileSummary200DataStatus;
+  statusReason: StudentProfileSummary200DataStatusReason;
 };
 
 export type StudentProfileSummary200 = {
@@ -3735,6 +4115,250 @@ export type StudentProfileUpdateNote200Data = {
 
 export type StudentProfileUpdateNote200 = {
   data: StudentProfileUpdateNote200Data;
+};
+
+export type ProgressOfStudentParams = {
+  metric?: ProgressOfStudentMetric;
+  period?: ProgressOfStudentPeriod;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId?: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   */
+  muscleGroup?: string;
+};
+
+export type ProgressOfStudentMetric = typeof ProgressOfStudentMetric[keyof typeof ProgressOfStudentMetric];
+
+
+export const ProgressOfStudentMetric = {
+  VOLUME: 'VOLUME',
+  LOAD: 'LOAD',
+  ONE_RM: 'ONE_RM',
+} as const;
+
+export type ProgressOfStudentPeriod = typeof ProgressOfStudentPeriod[keyof typeof ProgressOfStudentPeriod];
+
+
+export const ProgressOfStudentPeriod = {
+  '4W': '4W',
+  '3M': '3M',
+  '6M': '6M',
+  ALL: 'ALL',
+} as const;
+
+export type ProgressOfStudent200DataAvailableExercisesItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  name: string;
+};
+
+export type ProgressOfStudent200DataCardsOneRmItemReason = typeof ProgressOfStudent200DataCardsOneRmItemReason[keyof typeof ProgressOfStudent200DataCardsOneRmItemReason] | null;
+
+
+export const ProgressOfStudent200DataCardsOneRmItemReason = {
+  INSUFFICIENT_DATA: 'INSUFFICIENT_DATA',
+} as const;
+
+export type ProgressOfStudent200DataCardsOneRmItem = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  exerciseId: string;
+  exerciseName: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  missingExecutions: number;
+  reason: ProgressOfStudent200DataCardsOneRmItemReason;
+  /** @nullable */
+  valueKg: number | null;
+};
+
+export type ProgressOfStudent200DataCards = {
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  completedSessionsThisMonth: number;
+  oneRm: ProgressOfStudent200DataCardsOneRmItem[];
+};
+
+export type ProgressOfStudent200DataEstimatedOneRepMaxBasedOn = {
+  loadKg: number;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  localDate: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  reps: number;
+} | null;
+
+export type ProgressOfStudent200DataEstimatedOneRepMaxReason = typeof ProgressOfStudent200DataEstimatedOneRepMaxReason[keyof typeof ProgressOfStudent200DataEstimatedOneRepMaxReason] | null;
+
+
+export const ProgressOfStudent200DataEstimatedOneRepMaxReason = {
+  INSUFFICIENT_DATA: 'INSUFFICIENT_DATA',
+} as const;
+
+/**
+ * Só com exerciseId (LOAD ou ONE_RM)
+ */
+export type ProgressOfStudent200DataEstimatedOneRepMax = {
+  basedOn: ProgressOfStudent200DataEstimatedOneRepMaxBasedOn;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  missingExecutions: number;
+  reason: ProgressOfStudent200DataEstimatedOneRepMaxReason;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  requiredExecutions: number;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  validExecutions: number;
+  /**
+     * Estimativa (Epley); null sem base mínima
+     * @nullable
+     */
+  valueKg: number | null;
+} | null;
+
+export type ProgressOfStudent200DataMetric = typeof ProgressOfStudent200DataMetric[keyof typeof ProgressOfStudent200DataMetric];
+
+
+export const ProgressOfStudent200DataMetric = {
+  VOLUME: 'VOLUME',
+  LOAD: 'LOAD',
+  ONE_RM: 'ONE_RM',
+} as const;
+
+export type ProgressOfStudent200DataPeriod = typeof ProgressOfStudent200DataPeriod[keyof typeof ProgressOfStudent200DataPeriod];
+
+
+export const ProgressOfStudent200DataPeriod = {
+  '4W': '4W',
+  '3M': '3M',
+  '6M': '6M',
+  ALL: 'ALL',
+} as const;
+
+export type ProgressOfStudent200DataPointsItem = {
+  label: string;
+  /**
+     * null: semana sem dado (carga)
+     * @nullable
+     */
+  value: number | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  weekStart: string;
+};
+
+export type ProgressOfStudent200Data = {
+  availableExercises: ProgressOfStudent200DataAvailableExercisesItem[];
+  cards: ProgressOfStudent200DataCards;
+  /** Só com exerciseId (LOAD ou ONE_RM) */
+  estimatedOneRepMax: ProgressOfStudent200DataEstimatedOneRepMax;
+  metric: ProgressOfStudent200DataMetric;
+  period: ProgressOfStudent200DataPeriod;
+  points: ProgressOfStudent200DataPointsItem[];
+  unit: 'KG';
+  variationComparedTo: 'PREVIOUS_PERIOD';
+  /** @nullable */
+  variationPercent: number | null;
+};
+
+export type ProgressOfStudent200 = {
+  data: ProgressOfStudent200Data;
+};
+
+export type SyncPullChangesParams = {
+  /** @minLength 1 */
+  cursor?: string;
+};
+
+export type SyncPullChanges200DataActiveMesocycle = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  version: number;
+} | null;
+
+export type SyncPullChanges200DataLinkStatus = typeof SyncPullChanges200DataLinkStatus[keyof typeof SyncPullChanges200DataLinkStatus];
+
+
+export const SyncPullChanges200DataLinkStatus = {
+  ACTIVE: 'ACTIVE',
+  NONE: 'NONE',
+} as const;
+
+export type SyncPullChanges200DataLink = {
+  status: SyncPullChanges200DataLinkStatus;
+  trainerId: string | null;
+};
+
+export type SyncPullChanges200DataSessionChangesItemClosedBy = typeof SyncPullChanges200DataSessionChangesItemClosedBy[keyof typeof SyncPullChanges200DataSessionChangesItemClosedBy] | null;
+
+
+export const SyncPullChanges200DataSessionChangesItemClosedBy = {
+  STUDENT: 'STUDENT',
+  SYSTEM: 'SYSTEM',
+} as const;
+
+export type SyncPullChanges200DataSessionChangesItemStatus = typeof SyncPullChanges200DataSessionChangesItemStatus[keyof typeof SyncPullChanges200DataSessionChangesItemStatus];
+
+
+export const SyncPullChanges200DataSessionChangesItemStatus = {
+  IN_PROGRESS: 'IN_PROGRESS',
+  FINISHED: 'FINISHED',
+} as const;
+
+export type SyncPullChanges200DataSessionChangesItem = {
+  closedBy: SyncPullChanges200DataSessionChangesItemClosedBy;
+  deleted: boolean;
+  finishedAt: string | null;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  sessionId: string;
+  status: SyncPullChanges200DataSessionChangesItemStatus;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  updatedAt: string;
+};
+
+export type SyncPullChanges200Data = {
+  activeMesocycle: SyncPullChanges200DataActiveMesocycle;
+  /**
+     * Preenchido a partir da Sprint 7
+     * @nullable
+     */
+  gamification: null;
+  hasMore: boolean;
+  link: SyncPullChanges200DataLink;
+  mesocycleChanged: boolean;
+  /**
+     * Preenchido a partir das mensagens
+     * @nullable
+     */
+  newMessages: null;
+  nextPullCursor: string;
+  sessionChanges: SyncPullChanges200DataSessionChangesItem[];
+  /**
+     * @minimum -9007199254740991
+     * @maximum 9007199254740991
+     */
+  unreadNotifications: number;
+};
+
+export type SyncPullChanges200 = {
+  data: SyncPullChanges200Data;
 };
 
 export type SyncPushMutationsBodyMutationsItemPayload = {[key: string]: unknown};
@@ -4657,6 +5281,31 @@ export const configGet = async ( options?: Parameters<typeof apiFetch>[1]): Prom
 
 
 
+export const getDashboardGetUrl = () => {
+
+
+
+
+  return `/dashboard`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Painel do treinador: cartões, alertas, agenda e atividades recentes
+ */
+export const dashboardGet = async ( options?: Parameters<typeof apiFetch>[1]): Promise<DashboardGet200> => {
+
+  return apiFetch<DashboardGet200>(getDashboardGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getExercisesListUrl = (params?: ExercisesListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -5283,6 +5932,38 @@ export const privacyAccessLog = async (params?: PrivacyAccessLogParams, options?
 
 
 
+export const getProgressMineUrl = (params?: ProgressMineParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/me/progress?${stringifiedParams}` : `/me/progress`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Evolução do aluno: pontos semanais de volume ou carga e cartões
+ */
+export const progressMine = async (params?: ProgressMineParams, options?: Parameters<typeof apiFetch>[1]): Promise<ProgressMine200> => {
+
+  return apiFetch<ProgressMine200>(getProgressMineUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getStudentSessionsListUrl = (params?: StudentSessionsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -5751,6 +6432,38 @@ export const notificationsUnreadCount = async ( options?: Parameters<typeof apiF
 
 
 
+export const getTimelineListUrl = (params?: TimelineListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/sessions/timeline?${stringifiedParams}` : `/sessions/timeline`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Feed de sessões concluídas da carteira (ou de um aluno)
+ */
+export const timelineList = async (params?: TimelineListParams, options?: Parameters<typeof apiFetch>[1]): Promise<TimelineList200> => {
+
+  return apiFetch<TimelineList200>(getTimelineListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getStudentsListListUrl = (params?: StudentsListListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -6002,6 +6715,72 @@ export const studentProfileUpdateNote = async (studentId: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(studentProfileUpdateNoteBody)
+  }
+);}
+
+
+
+export const getProgressOfStudentUrl = (studentId: string,
+    params?: ProgressOfStudentParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/students/${studentId}/progress?${stringifiedParams}` : `/students/${studentId}/progress`
+}
+
+/**
+ * Só para: TRAINER.
+ * @summary Evolução de um aluno do treinador (mesmo contrato do aluno)
+ */
+export const progressOfStudent = async (studentId: string,
+    params?: ProgressOfStudentParams, options?: Parameters<typeof apiFetch>[1]): Promise<ProgressOfStudent200> => {
+
+  return apiFetch<ProgressOfStudent200>(getProgressOfStudentUrl(studentId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getSyncPullChangesUrl = (params?: SyncPullChangesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/sync/pull?${stringifiedParams}` : `/sync/pull`
+}
+
+/**
+ * Só para: STUDENT.
+ * @summary Mudanças do servidor desde o cursor (sem cursor: estado inicial)
+ */
+export const syncPullChanges = async (params?: SyncPullChangesParams, options?: Parameters<typeof apiFetch>[1]): Promise<SyncPullChanges200> => {
+
+  return apiFetch<SyncPullChanges200>(getSyncPullChangesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

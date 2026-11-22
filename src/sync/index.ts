@@ -12,3 +12,4 @@ export {
   type DownloadDeps,
   type DownloadResult,
 } from "./workout-download";
+export { pullChanges, type PullDeps, type PullReport } from "./pull";

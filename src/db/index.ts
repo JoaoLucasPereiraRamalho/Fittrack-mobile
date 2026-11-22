@@ -68,5 +68,11 @@ export {
   saveCachedMediaUrls,
   setVideoOnCellular,
 } from "./preferences";
+export {
+  applyPull,
+  loadPullCursor,
+  type PullApplyResult,
+  type ServerSessionChange,
+} from "./pull-state";
 export { prepareDatabase } from "./prepare";
 export type { LocalDatabase, SqlExecutor, SqlValue } from "./types";
