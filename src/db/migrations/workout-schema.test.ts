@@ -5,13 +5,13 @@ import { migrations } from "./index";
 
 const NOW = () => "2026-11-22T12:00:00Z";
 
-describe("esquema local do treino (migração 2)", () => {
+describe("esquema local do treino (migrações 2 e 3)", () => {
   it("cria o banco do zero com todas as tabelas", async () => {
     const db = new NodeSqliteDatabase();
 
     const result = await migrate(db, migrations, NOW);
 
-    expect(result).toEqual({ from: 0, to: 2, applied: [1, 2] });
+    expect(result).toEqual({ from: 0, to: 3, applied: [1, 2, 3] });
     expect(db.tables).toEqual([
       "anamnesis_draft",
       "executed_items",
@@ -36,11 +36,11 @@ describe("esquema local do treino (migração 2)", () => {
 
     const result = await migrate(db, migrations, NOW);
 
-    expect(result).toEqual({ from: 1, to: 2, applied: [2] });
+    expect(result).toEqual({ from: 1, to: 3, applied: [2, 3] });
     expect(await db.getFirstAsync("SELECT step FROM anamnesis_draft")).toEqual({
       step: 2,
     });
-    expect(await migrate(db, migrations, NOW)).toEqual({ from: 2, to: 2, applied: [] });
+    expect(await migrate(db, migrations, NOW)).toEqual({ from: 3, to: 3, applied: [] });
   });
 
   it("garante no banco uma sessão em andamento e apaga séries junto com a sessão", async () => {
@@ -66,5 +66,33 @@ describe("esquema local do treino (migração 2)", () => {
     await db.runAsync("DELETE FROM executed_sessions WHERE id = 's1'");
 
     expect(await db.getAllAsync("SELECT id FROM executed_sets")).toEqual([]);
+  });
+
+  it("migração 3: a fila de um aparelho na versão 2 mantém as mutações e ganha a sessão", async () => {
+    const db = new NodeSqliteDatabase();
+    await migrate(db, migrations.slice(0, 2), NOW);
+    await db.runAsync(
+      `INSERT INTO outbox (client_mutation_id, type, payload, occurred_at, state, last_error)
+       VALUES ('m1', 'SET_UPSERT', '{"sessionId":"s9","setId":"x"}', 't', 'REJECTED', 'VALIDATION_ERROR')`,
+    );
+
+    expect(await migrate(db, migrations, NOW)).toEqual({
+      from: 2,
+      to: 3,
+      applied: [3],
+    });
+    expect(
+      await db.getFirstAsync(
+        "SELECT client_mutation_id, session_id, state, last_error FROM outbox",
+      ),
+    ).toEqual({
+      client_mutation_id: "m1",
+      session_id: "s9",
+      state: "REJECTED",
+      last_error: "VALIDATION_ERROR",
+    });
+    await db.runAsync(
+      "INSERT INTO outbox (client_mutation_id, type, payload, occurred_at, state) VALUES ('m2', 'X', '{}', 't', 'BLOCKED')",
+    );
   });
 });

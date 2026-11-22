@@ -18,7 +18,7 @@ import {
   markRejected,
   outboxSummary,
   removeFromOutbox,
-  requeueRejected,
+  retryRejected,
   retryOutboxNow,
   scheduleOutboxRetry,
 } from "./outbox";
@@ -184,6 +184,7 @@ describe("leitura e confirmação da fila", () => {
     expect(await outboxSummary(db)).toEqual({
       pending: 3,
       rejected: 0,
+      blocked: 0,
       lastError: "NETWORK_ERROR",
     });
     await retryOutboxNow(db);
@@ -191,15 +192,25 @@ describe("leitura e confirmação da fila", () => {
 
     await removeFromOutbox([head!.seq], db);
     await markRejected(second!.seq, "SESSION_EDIT_WINDOW_EXPIRED", db);
+    // A terceira é da mesma sessão: fica bloqueada pela recusada, não vai sozinha.
     expect(await outboxSummary(db)).toEqual({
-      pending: 1,
+      pending: 0,
       rejected: 1,
+      blocked: 1,
       lastError: null,
     });
-    expect((await dueOutbox(1000, 100, db)).map((m) => m.seq)).toEqual([third!.seq]);
+    expect(await dueOutbox(1000, 100, db)).toEqual([]);
 
-    await requeueRejected(db);
-    expect(await outboxSummary(db)).toMatchObject({ pending: 2, rejected: 0 });
+    await retryRejected(second!.seq, db);
+    expect(await outboxSummary(db)).toMatchObject({
+      pending: 2,
+      rejected: 0,
+      blocked: 0,
+    });
+    expect((await dueOutbox(1000, 100, db)).map((m) => m.seq)).toEqual([
+      second!.seq,
+      third!.seq,
+    ]);
   });
 
   it("o id do aparelho é gerado uma vez e não muda", async () => {

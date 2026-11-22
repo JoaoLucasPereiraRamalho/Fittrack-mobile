@@ -6,6 +6,7 @@ import { syncEngine } from "@/sync";
 import { useTheme } from "@/theme";
 import {
   useOutboxEntries,
+  useOutboxProblem,
   useSyncState,
 } from "@/features/execution/hooks/use-sync-state";
 import {
@@ -19,6 +20,7 @@ import {
 export function PendingSyncScreen() {
   const theme = useTheme();
   const state = useSyncState();
+  const problem = useOutboxProblem();
   const entries = useOutboxEntries(state);
   const status = statusOf(state);
 
@@ -60,8 +62,6 @@ export function PendingSyncScreen() {
         >
           {entries.data.map((entry) => (
             <View
-              accessible
-              accessibilityLabel={`${MUTATION_LABELS[entry.type]}, ${formatDayTime(entry.occurredAt)}, ${reasonOf(entry.lastError)}`}
               key={entry.clientMutationId}
               style={{
                 gap: theme.spacing.xs,
@@ -72,16 +72,48 @@ export function PendingSyncScreen() {
                   entry.state === "REJECTED" ? theme.colors.error : theme.colors.border,
               }}
             >
-              <Text variant="label">{MUTATION_LABELS[entry.type]}</Text>
-              <Text tone="textMuted" variant="caption">
-                {formatDayTime(entry.occurredAt)}
-              </Text>
-              <Text
-                tone={entry.state === "REJECTED" ? "error" : "textSecondary"}
-                variant="caption"
+              <View
+                accessible
+                accessibilityLabel={`${MUTATION_LABELS[entry.type]}, ${formatDayTime(entry.occurredAt)}, ${reasonOf(entry.lastError)}`}
+                style={{ gap: theme.spacing.xs }}
               >
-                {reasonOf(entry.lastError)}
-              </Text>
+                <Text variant="label">{MUTATION_LABELS[entry.type]}</Text>
+                <Text tone="textMuted" variant="caption">
+                  {formatDayTime(entry.occurredAt)}
+                </Text>
+                <Text
+                  tone={entry.state === "REJECTED" ? "error" : "textSecondary"}
+                  variant="caption"
+                >
+                  {reasonOf(entry.lastError)}
+                </Text>
+              </View>
+              {entry.state === "REJECTED" ? (
+                <View style={{ flexDirection: "row", gap: theme.spacing.sm }}>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      accessibilityLabel={`Tentar de novo: ${MUTATION_LABELS[entry.type]}`}
+                      disabled={problem.isPending}
+                      label="Tentar de novo"
+                      onPress={() =>
+                        problem.mutate({ action: "retry", seq: entry.seq })
+                      }
+                      variant="secondary"
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      accessibilityLabel={`Descartar: ${MUTATION_LABELS[entry.type]}`}
+                      disabled={problem.isPending}
+                      label="Descartar"
+                      onPress={() =>
+                        problem.mutate({ action: "discard", seq: entry.seq })
+                      }
+                      variant="secondary"
+                    />
+                  </View>
+                </View>
+              ) : null}
             </View>
           ))}
         </View>

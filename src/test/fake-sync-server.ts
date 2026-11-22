@@ -25,6 +25,10 @@ export class FakeSyncServer {
   readonly requests: string[][] = [];
   /** setId que o servidor recusa (ex.: fora da janela de edição). */
   readonly rejectSets = new Set<string>();
+  /** clientMutationId que o servidor recusa (ex.: início com outra sessão aberta no servidor). */
+  readonly rejectMutations = new Set<string>();
+  /** clientMutationId que volta DEFERRED na primeira vez (o servidor ainda não pode aplicar). */
+  readonly deferOnce = new Set<string>();
   private failures: InjectedFailure[] = [];
 
   failNext(...failures: InjectedFailure[]): void {
@@ -83,6 +87,16 @@ export class FakeSyncServer {
     const { clientMutationId, type, payload } = mutation;
     if (this.keys.has(clientMutationId))
       return { clientMutationId, status: "DUPLICATE" };
+    if (this.deferOnce.delete(clientMutationId))
+      return { clientMutationId, status: "DEFERRED" };
+    if (this.rejectMutations.has(clientMutationId)) {
+      this.keys.add(clientMutationId);
+      return {
+        clientMutationId,
+        status: "REJECTED",
+        error: { code: "ACTIVE_SESSION_EXISTS", message: "x", details: [] },
+      };
+    }
     const sessionId = String(payload.sessionId);
     if (type !== "SESSION_START" && !this.sessions.has(sessionId)) {
       return { clientMutationId, status: "DEFERRED" };

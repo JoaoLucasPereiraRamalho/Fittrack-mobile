@@ -4,7 +4,7 @@ import type { SyncState } from "@/sync";
 export type SyncStatus = "synced" | "pending" | "offline" | "error";
 
 export function statusOf(state: SyncState): SyncStatus {
-  if (state.rejected > 0) return "error";
+  if (state.rejected > 0 || state.blocked > 0) return "error";
   if (state.pending === 0) return "synced";
   return state.online ? "pending" : "offline";
 }
@@ -23,7 +23,11 @@ export function statusLabel(state: SyncState): string {
         ? "Sincronizando…"
         : plural(state.pending, "registro pendente", "registros pendentes");
     case "error":
-      return plural(state.rejected, "registro não enviado", "registros não enviados");
+      return plural(
+        state.rejected + state.blocked,
+        "registro não enviado",
+        "registros não enviados",
+      );
   }
 }
 
@@ -47,6 +51,8 @@ export function reasonOf(code: string | null): string {
       return "Sem conexão; vai assim que a internet voltar.";
     case "DEFERRED":
       return "Esperando o registro anterior chegar ao servidor.";
+    case "BLOCKED_BY_REJECTED":
+      return "Esperando: um registro anterior deste treino foi recusado. Resolva-o acima.";
     case "UNAUTHENTICATED":
     case "TOKEN_EXPIRED":
       return "Entre de novo no app para enviar.";

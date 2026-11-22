@@ -7,18 +7,20 @@ export {
 export { openDatabase, runInTransaction } from "./database";
 export {
   deviceId,
+  discardMutation,
   dueOutbox,
   listOutbox,
   markRejected,
   nextOutboxAttemptAt,
   outboxSummary,
   removeFromOutbox,
-  requeueRejected,
   retryOutboxNow,
+  retryRejected,
   scheduleOutboxRetry,
   type MutationType,
   type OutboxEntry,
   type OutboxItem,
+  type OutboxState,
   type OutboxSummary,
 } from "./outbox";
 export {

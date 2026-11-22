@@ -30,6 +30,7 @@ export class SyncEngine {
     syncing: false,
     pending: 0,
     rejected: 0,
+    blocked: 0,
     lastError: null,
   };
   private listeners = new Set<SyncListener>();

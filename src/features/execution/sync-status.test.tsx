@@ -2,6 +2,7 @@ import NetInfo, { type NetInfoState } from "@react-native-community/netinfo";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { endSession, startSession } from "@/api/session";
+import { syncEngine } from "@/sync";
 import { appEnv } from "@/core/env";
 import { listOutbox, markRejected, saveLocalSet, startLocalSession } from "@/db";
 import { fakeAccessToken, jsonResponse } from "@/test/tokens";
@@ -131,5 +132,39 @@ describe("indicador de sincronização", () => {
         "Alguns registros foram recusados pelo servidor e não serão enviados de novo sozinhos.",
       ),
     ).toBeOnTheScreen();
+  });
+
+  it("área de problemas: a recusada mostra o motivo e as bloqueadas; tentar de novo e descartar", async () => {
+    await workoutOffline();
+    const start = (await listOutbox()).find((m) => m.type === "SESSION_START");
+    await markRejected(start?.seq ?? -1, "ACTIVE_SESSION_EXISTS");
+    await renderRouter("./app", { initialUrl: "/sincronizacao" });
+
+    expect(
+      await screen.findByText("Já havia outro treino em andamento no servidor."),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Esperando: um registro anterior deste treino foi recusado. Resolva-o acima.",
+      ),
+    ).toBeOnTheScreen();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Tentar de novo: Início do treino" }),
+    );
+    expect(
+      await screen.findAllByText("Sem conexão; vai assim que a internet voltar."),
+    ).toHaveLength(2);
+    expect((await listOutbox()).every((m) => m.state === "PENDING")).toBe(true);
+
+    const again = (await listOutbox()).find((m) => m.type === "SESSION_START");
+    await markRejected(again?.seq ?? -1, "ACTIVE_SESSION_EXISTS");
+    await act(async () => {
+      await syncEngine.kick();
+    });
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Descartar: Início do treino" }),
+    );
+    expect(await screen.findByText("Nada pendente")).toBeOnTheScreen();
   });
 });

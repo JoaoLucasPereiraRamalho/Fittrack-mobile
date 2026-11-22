@@ -1,4 +1,5 @@
 import { newId } from "@/lib/ids";
+import { runInTransaction } from "./database";
 import { localDatabase } from "./local";
 import type { LocalDatabase, SqlExecutor } from "./types";
 
@@ -12,6 +13,8 @@ export type MutationType =
   | "EXERCISE_SKIP"
   | "SESSION_FINISH"
   | "SESSION_DELETE";
+
+export type OutboxState = "PENDING" | "REJECTED" | "BLOCKED";
 
 export interface NewMutation {
   type: MutationType;
@@ -37,7 +40,8 @@ interface OutboxRow {
   occurred_at: string;
   attempts: number;
   next_attempt_at: number;
-  state: "PENDING" | "REJECTED";
+  session_id: string | null;
+  state: OutboxState;
   last_error: string | null;
 }
 
@@ -48,18 +52,21 @@ interface OutboxRow {
 export async function enqueue(tx: SqlExecutor, mutation: NewMutation): Promise<string> {
   const clientMutationId = newId();
   await tx.runAsync(
-    "INSERT INTO outbox (client_mutation_id, type, payload, occurred_at) VALUES (?, ?, ?, ?)",
+    `INSERT INTO outbox (client_mutation_id, type, payload, occurred_at, session_id)
+     VALUES (?, ?, ?, ?, ?)`,
     clientMutationId,
     mutation.type,
     JSON.stringify(mutation.payload),
     mutation.occurredAt,
+    typeof mutation.payload.sessionId === "string" ? mutation.payload.sessionId : null,
   );
   return clientMutationId;
 }
 
 /**
- * Próximo lote, em ordem. Se a primeira da fila ainda espera a nova tentativa, nada sai: mandar
- * as de trás quebraria a ordem (série antes do início da sessão).
+ * Próximo lote, em ordem. A ordem só importa dentro da mesma sessão (série depois do início): se
+ * uma mutação da sessão ainda espera a nova tentativa, as seguintes dela esperam junto, mas as de
+ * outras sessões seguem.
  */
 export async function dueOutbox(
   nowMs: number,
@@ -68,12 +75,21 @@ export async function dueOutbox(
 ): Promise<OutboxItem[]> {
   const db = await localDatabase(database);
   const rows = await db.getAllAsync<OutboxRow>(
-    "SELECT * FROM outbox WHERE state = 'PENDING' ORDER BY seq LIMIT ?",
-    limit,
+    "SELECT * FROM outbox WHERE state = 'PENDING' ORDER BY seq",
   );
-  const head = rows[0];
-  if (!head || head.next_attempt_at > nowMs) return [];
-  return rows.map(toItem);
+  const waiting = new Set<string>();
+  const due: OutboxItem[] = [];
+  for (const row of rows) {
+    const key = row.session_id ?? `seq:${row.seq}`;
+    if (waiting.has(key)) continue;
+    if (row.next_attempt_at > nowMs) {
+      waiting.add(key);
+      continue;
+    }
+    due.push(toItem(row));
+    if (due.length >= limit) break;
+  }
+  return due;
 }
 
 /** APPLIED e DUPLICATE: o servidor tem a mutação; sai da fila. */
@@ -96,10 +112,81 @@ export async function markRejected(
   database?: LocalDatabase,
 ): Promise<void> {
   const db = await localDatabase(database);
-  await db.runAsync(
-    "UPDATE outbox SET state = 'REJECTED', last_error = ? WHERE seq = ?",
-    errorCode,
-    seq,
+  await runInTransaction(db, async (tx) => {
+    await tx.runAsync(
+      "UPDATE outbox SET state = 'REJECTED', last_error = ? WHERE seq = ?",
+      errorCode,
+      seq,
+    );
+    // As seguintes da mesma sessão dependem desta: ficam bloqueadas, não vão nem travam a fila.
+    await tx.runAsync(
+      `UPDATE outbox SET state = 'BLOCKED', last_error = 'BLOCKED_BY_REJECTED'
+       WHERE state = 'PENDING' AND seq > ?
+         AND session_id = (SELECT session_id FROM outbox WHERE seq = ?)`,
+      seq,
+      seq,
+    );
+  });
+}
+
+/**
+ * Descartar a recusada (área de problemas): sai da fila, e as bloqueadas por ela voltam a ser
+ * enviadas, a não ser que a recusada fosse o início da sessão (sem ele, nada da sessão vale).
+ */
+export async function discardMutation(
+  seq: number,
+  database?: LocalDatabase,
+): Promise<void> {
+  const db = await localDatabase(database);
+  await runInTransaction(db, async (tx) => {
+    const row = await tx.getFirstAsync<OutboxRow>(
+      "SELECT * FROM outbox WHERE seq = ?",
+      seq,
+    );
+    if (!row || row.state !== "REJECTED") return;
+    await tx.runAsync("DELETE FROM outbox WHERE seq = ?", seq);
+    if (row.session_id === null) return;
+    if (row.type === "SESSION_START") {
+      await tx.runAsync(
+        "DELETE FROM outbox WHERE state = 'BLOCKED' AND session_id = ?",
+        row.session_id,
+      );
+    } else {
+      await unblockSession(tx, row.session_id);
+    }
+  });
+}
+
+/** Tentar de novo a recusada (o aluno corrigiu a causa): ela e as bloqueadas voltam à fila. */
+export async function retryRejected(
+  seq: number,
+  database?: LocalDatabase,
+): Promise<void> {
+  const db = await localDatabase(database);
+  await runInTransaction(db, async (tx) => {
+    const row = await tx.getFirstAsync<OutboxRow>(
+      "SELECT * FROM outbox WHERE seq = ?",
+      seq,
+    );
+    if (!row || row.state !== "REJECTED") return;
+    await tx.runAsync(
+      "UPDATE outbox SET state = 'PENDING', attempts = 0, next_attempt_at = 0, last_error = NULL WHERE seq = ?",
+      seq,
+    );
+    if (row.session_id !== null) await unblockSession(tx, row.session_id);
+  });
+}
+
+async function unblockSession(tx: SqlExecutor, sessionId: string): Promise<void> {
+  const stillRejected = await tx.getFirstAsync<{ seq: number }>(
+    "SELECT seq FROM outbox WHERE state = 'REJECTED' AND session_id = ? LIMIT 1",
+    sessionId,
+  );
+  if (stillRejected) return;
+  await tx.runAsync(
+    `UPDATE outbox SET state = 'PENDING', attempts = 0, next_attempt_at = 0, last_error = NULL
+     WHERE state = 'BLOCKED' AND session_id = ?`,
+    sessionId,
   );
 }
 
@@ -114,7 +201,8 @@ export async function scheduleOutboxRetry(
   for (const item of items) {
     const attempts = item.attempts + 1;
     await db.runAsync(
-      "UPDATE outbox SET attempts = ?, next_attempt_at = ?, last_error = ? WHERE seq = ?",
+      // Só a pendente: uma bloqueada no mesmo lote continua bloqueada, com o motivo dela.
+      "UPDATE outbox SET attempts = ?, next_attempt_at = ?, last_error = ? WHERE seq = ? AND state = 'PENDING'",
       attempts,
       nextAttemptAt(attempts),
       errorCode,
@@ -127,14 +215,6 @@ export async function scheduleOutboxRetry(
 export async function retryOutboxNow(database?: LocalDatabase): Promise<void> {
   const db = await localDatabase(database);
   await db.runAsync("UPDATE outbox SET next_attempt_at = 0 WHERE state = 'PENDING'");
-}
-
-/** Recusadas voltam para a fila (o aluno pediu para tentar de novo depois de corrigir). */
-export async function requeueRejected(database?: LocalDatabase): Promise<void> {
-  const db = await localDatabase(database);
-  await db.runAsync(
-    "UPDATE outbox SET state = 'PENDING', attempts = 0, next_attempt_at = 0 WHERE state = 'REJECTED'",
-  );
 }
 
 /** Quando a primeira pendente pode ser enviada de novo (ms), ou null se a fila está vazia. */
@@ -151,6 +231,8 @@ export async function nextOutboxAttemptAt(
 export interface OutboxSummary {
   pending: number;
   rejected: number;
+  /** Esperando uma recusada da mesma sessão ser resolvida. */
+  blocked: number;
   /** Código do erro da primeira pendente (ex.: NETWORK_ERROR), se a última tentativa falhou. */
   lastError: string | null;
 }
@@ -160,8 +242,10 @@ export async function outboxSummary(database?: LocalDatabase): Promise<OutboxSum
   const row = await db.getFirstAsync<{
     pending: number | null;
     rejected: number | null;
+    blocked: number | null;
   }>(
-    `SELECT SUM(state = 'PENDING') AS pending, SUM(state = 'REJECTED') AS rejected FROM outbox`,
+    `SELECT SUM(state = 'PENDING') AS pending, SUM(state = 'REJECTED') AS rejected,
+       SUM(state = 'BLOCKED') AS blocked FROM outbox`,
   );
   const head = await db.getFirstAsync<{ last_error: string | null }>(
     "SELECT last_error FROM outbox WHERE state = 'PENDING' ORDER BY seq LIMIT 1",
@@ -169,12 +253,13 @@ export async function outboxSummary(database?: LocalDatabase): Promise<OutboxSum
   return {
     pending: Number(row?.pending ?? 0),
     rejected: Number(row?.rejected ?? 0),
+    blocked: Number(row?.blocked ?? 0),
     lastError: head?.last_error ?? null,
   };
 }
 
 export interface OutboxEntry extends OutboxItem {
-  state: "PENDING" | "REJECTED";
+  state: OutboxState;
   lastError: string | null;
 }
 
