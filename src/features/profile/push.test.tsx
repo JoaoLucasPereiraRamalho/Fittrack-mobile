@@ -104,7 +104,7 @@ afterAll(() => {
 
 describe("toque na notificação", () => {
   it.each([
-    ["CONVERSATION", "/conversa"],
+    ["CONVERSATION", "/mensagens"],
     ["ACHIEVEMENTS", "/conquistas"],
     ["WORKOUTS", "/treinos"],
     ["HOME", "/inicio"],

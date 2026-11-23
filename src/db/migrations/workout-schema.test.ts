@@ -5,13 +5,13 @@ import { migrations } from "./index";
 
 const NOW = () => "2026-11-22T12:00:00Z";
 
-describe("esquema local do treino (migrações 2 e 3)", () => {
+describe("esquema local do treino e do chat (migrações 2 a 4)", () => {
   it("cria o banco do zero com todas as tabelas", async () => {
     const db = new NodeSqliteDatabase();
 
     const result = await migrate(db, migrations, NOW);
 
-    expect(result).toEqual({ from: 0, to: 3, applied: [1, 2, 3] });
+    expect(result).toEqual({ from: 0, to: 4, applied: [1, 2, 3, 4] });
     expect(db.tables).toEqual([
       "anamnesis_draft",
       "executed_items",
@@ -20,6 +20,7 @@ describe("esquema local do treino (migrações 2 e 3)", () => {
       "exercises",
       "mesocycles",
       "outbox",
+      "pending_messages",
       "prescribed_items",
       "prescribed_sessions",
       "schema_migrations",
@@ -36,11 +37,11 @@ describe("esquema local do treino (migrações 2 e 3)", () => {
 
     const result = await migrate(db, migrations, NOW);
 
-    expect(result).toEqual({ from: 1, to: 3, applied: [2, 3] });
+    expect(result).toEqual({ from: 1, to: 4, applied: [2, 3, 4] });
     expect(await db.getFirstAsync("SELECT step FROM anamnesis_draft")).toEqual({
       step: 2,
     });
-    expect(await migrate(db, migrations, NOW)).toEqual({ from: 3, to: 3, applied: [] });
+    expect(await migrate(db, migrations, NOW)).toEqual({ from: 4, to: 4, applied: [] });
   });
 
   it("garante no banco uma sessão em andamento e apaga séries junto com a sessão", async () => {
@@ -78,8 +79,8 @@ describe("esquema local do treino (migrações 2 e 3)", () => {
 
     expect(await migrate(db, migrations, NOW)).toEqual({
       from: 2,
-      to: 3,
-      applied: [3],
+      to: 4,
+      applied: [3, 4],
     });
     expect(
       await db.getFirstAsync(

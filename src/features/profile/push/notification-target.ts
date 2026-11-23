@@ -1,6 +1,6 @@
 /** Rotas do app para onde o toque numa notificação leva. */
 export type NotificationHref =
-  "/conversa" | "/conquistas" | "/treinos" | "/inicio" | "/notificacoes";
+  "/mensagens" | "/conquistas" | "/treinos" | "/inicio" | "/notificacoes";
 
 /**
  * Tela que abre ao tocar na notificação, a partir de `data.screen` (o mesmo `target.screen` da
@@ -11,7 +11,7 @@ export function routeForNotification(
 ): NotificationHref {
   switch (data?.screen) {
     case "CONVERSATION":
-      return "/conversa";
+      return "/mensagens";
     case "ACHIEVEMENTS":
       return "/conquistas";
     case "WORKOUTS":

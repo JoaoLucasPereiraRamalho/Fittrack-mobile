@@ -4,6 +4,7 @@ import { LoadingState } from "@/components/states";
 import { appEnv } from "@/core/env";
 import { useAccessGate } from "@/core/session";
 import { CelebrationHost } from "@/features/gamification";
+import { useUnreadMessages } from "@/features/messaging";
 import { PushNotifications } from "@/features/profile";
 import { WorkoutSync } from "@/features/workouts";
 import { useTheme } from "@/theme";
@@ -15,6 +16,7 @@ const tabs = [
   { name: "treinos", title: "Treinos" },
   { name: "evolucao", title: "Evolução" },
   { name: "conquistas", title: "Conquistas" },
+  { name: "mensagens", title: "Mensagens" },
   { name: "perfil", title: "Perfil" },
 ] as const;
 
@@ -22,6 +24,7 @@ export default function TabsLayout() {
   const theme = useTheme();
 
   const gate = useAccessGate();
+  const unread = useUnreadMessages(gate === "allowed");
   if (gate === "loading") return <LoadingState message="Abrindo sua sessão" />;
   if (gate === "denied") return <Redirect href="/login" />;
 
@@ -42,7 +45,16 @@ export default function TabsLayout() {
           <Tabs.Screen
             key={tab.name}
             name={tab.name}
-            options={{ title: tab.title, tabBarAccessibilityLabel: tab.title }}
+            options={{
+              title: tab.title,
+              tabBarAccessibilityLabel:
+                tab.name === "mensagens" && unread > 0
+                  ? `${tab.title}, ${unread} não lidas`
+                  : tab.title,
+              ...(tab.name === "mensagens" && unread > 0
+                ? { tabBarBadge: unread }
+                : {}),
+            }}
           />
         ))}
       </Tabs>

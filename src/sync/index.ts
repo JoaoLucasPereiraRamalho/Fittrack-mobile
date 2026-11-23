@@ -13,3 +13,9 @@ export {
   type DownloadResult,
 } from "./workout-download";
 export { pullChanges, type PullDeps, type PullReport } from "./pull";
+export {
+  flushPendingMessages,
+  type MessageDeps,
+  type MessageReport,
+  type MessageTransport,
+} from "./messages";

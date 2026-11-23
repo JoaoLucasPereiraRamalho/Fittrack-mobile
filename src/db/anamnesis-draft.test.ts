@@ -13,7 +13,7 @@ describe("rascunho da anamnese", () => {
     await migrate(db, migrations, () => "2026-11-21T12:00:00Z");
 
     expect(db.tables).toContain("anamnesis_draft");
-    expect(db.appliedVersions).toEqual([1, 2, 3]);
+    expect(db.appliedVersions).toEqual([1, 2, 3, 4]);
   });
 
   it("guarda uma linha só: salvar de novo substitui, limpar apaga", async () => {

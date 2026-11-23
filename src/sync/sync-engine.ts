@@ -7,6 +7,7 @@ import {
   type OutboxSummary,
 } from "@/db";
 import { pullChanges, type PullReport } from "./pull";
+import { flushPendingMessages, type MessageReport } from "./messages";
 import { pushPending, type PushDeps, type SessionSummary } from "./push";
 
 export interface SyncState extends OutboxSummary {
@@ -47,6 +48,8 @@ export class SyncEngine {
       database?: LocalDatabase;
       /** Depois de enviar, traz o que mudou no servidor (FT-35). */
       pull?: () => Promise<PullReport>;
+      /** Mensagens do chat escritas offline (FT-51). */
+      messages?: () => Promise<MessageReport>;
     } = {},
   ) {}
 
@@ -114,6 +117,7 @@ export class SyncEngine {
           for (const summary of report.summaries) {
             for (const listener of this.summaryListeners) listener(summary);
           }
+          await (this.deps.messages ?? flushPendingMessages)().catch(() => undefined);
           // Só depois do envio: o servidor já tem o que o aparelho fez e pode mandar o resto.
           if (!report.failed)
             await (this.deps.pull ?? pullChanges)().catch(() => undefined);

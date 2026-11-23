@@ -78,6 +78,14 @@ export {
   type PullApplyResult,
   type ServerSessionChange,
 } from "./pull-state";
+export {
+  listPendingMessages,
+  markMessageFailed,
+  queueMessage,
+  removePendingMessage,
+  retryMessage,
+  type PendingMessage,
+} from "./pending-messages";
 export { prepareDatabase } from "./prepare";
 export {
   clearServerSnapshots,
