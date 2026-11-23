@@ -75,6 +75,20 @@ Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPA
 | `pnpm format`       | Formata os arquivos com Prettier.                                         |
 | `pnpm api:generate` | Gera o cliente tipado em `src/api/generated/` a partir do `openapi.json`. |
 
+## Fluxo crítico
+
+`src/test/offline-workout-flow.test.tsx` cobre o fluxo mais importante do app de ponta a ponta,
+em nível de integração: com o aparelho sem rede, o aluno inicia o treino, registra as séries e
+finaliza pela interface; a fila fica no SQLite (o mesmo `node:sqlite` dos outros testes). Quando
+a conexão volta, o servidor simulado no `fetch` grava o lote mas a resposta se perde; no reenvio
+tudo volta como duplicado, a fila esvazia, cada registro foi gravado uma vez só, na ordem em que
+foi feito, e a conquista só aparece depois da confirmação do servidor. Roda com `pnpm test`, no
+CI de sempre.
+
+Teste em aparelho (por exemplo com Maestro) ficou de fora por ora: exige emulador ou build no CI
+(minutos de máquina macOS ou Android a cada PR) para cobrir o mesmo fluxo que o teste acima já
+protege. Vale reavaliar quando houver build de distribuição interna estável.
+
 ## Link profundo do convite
 
 O esquema do app é `fittrack`. Para abrir um convite no emulador com o app em execução:
