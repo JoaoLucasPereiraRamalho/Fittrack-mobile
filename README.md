@@ -77,7 +77,7 @@ Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPA
 
 ## Distribuição interna (beta)
 
-Os builds de teste saem pelo EAS Build (`eas.json`), sem passar pelas lojas: perfil `preview`, distribuição interna, APK no Android e build ad hoc no iOS. O perfil `production` fica pronto para a loja quando o beta terminar. Os números de build sobem sozinhos (`appVersionSource: remote`); a versão que a API compara com a mínima (`X-App-Version`) é a `version` do `app.config.ts`.
+Os builds de teste saem pelo EAS Build (`eas.json`), sem passar pelas lojas: perfil `preview`, distribuição interna, APK no Android e build ad hoc no iOS. O perfil `production` é o das lojas (seção seguinte). Os números de build sobem sozinhos (`appVersionSource: remote`); a versão que a API compara com a mínima (`X-App-Version`) é a `version` do `app.config.ts`.
 
 Configuração (uma vez, com a conta do Expo do projeto):
 
@@ -100,6 +100,23 @@ Ao terminar, o EAS mostra a página do build com link e QR code; é ele que vai 
 - **Android:** abra o link no celular, toque em Instalar e baixe o arquivo. Na primeira vez, o Android pede para permitir a instalação vinda do navegador: autorize só para esse app. Para atualizar, instale o link do build novo por cima (os treinos salvos continuam).
 - **iPhone:** abra antes o link de registro do aparelho (passo 3), instale o perfil que ele pede e avise quem gera o build. Depois do build novo, abra o link do build e toque em Instalar. Se o app não abrir, vá em Ajustes > Privacidade e Segurança > Modo de Desenvolvedor e ligue.
 - Se a tela "Atualize o app" aparecer, peça o link do build novo: os treinos salvos no celular não se perdem.
+
+## Build de produção (1.0)
+
+Perfil `production` do `eas.json`: AAB para a Play Store e build da App Store, com as variáveis do ambiente `production` do EAS (API de produção). Pré-requisitos: a configuração da seção anterior, o ícone e o splash definitivos e a revisão jurídica dos termos e da política de privacidade.
+
+```bash
+npx eas-cli build --profile production --platform android
+npx eas-cli build --profile production --platform ios
+npx eas-cli submit --profile production --platform android   # envia o último build para a loja
+npx eas-cli submit --profile production --platform ios
+```
+
+Na primeira vez, o `submit` pede a chave de conta de serviço do Google Play e o login da Apple; a ficha do app é criada no console de cada loja.
+
+**Ficha da loja:** nome, descrição curta e completa, capturas de tela (Início, treino em andamento, Conquistas e Evolução, com os dados de `pnpm db:seed:demo` da API), URL da política de privacidade (a página `/privacidade` do painel de produção), e-mail de suporte, e os formulários de privacidade (Segurança dos dados no Google Play, Privacidade do app na App Store) preenchidos a partir de `fittrack-api/docs/privacy/data-map.md`: dados de saúde, coletados só com consentimento, cifrados, não compartilhados com terceiros, com exclusão pelo app.
+
+**Versão mínima:** a API compara o `X-App-Version` com `minAppVersionAndroid` e `minAppVersionIos` de `system_settings` (padrão `1.0.0`, que `GET /config` também devolve). Quando um build exigir atualização, publique-o, aguarde a aprovação da loja e só então suba a versão mínima e preencha `appUpdateUrlAndroid` e `appUpdateUrlIos` com o link da loja, que o botão "Abrir a loja" da tela de atualização abre.
 
 ## Fluxo crítico
 
