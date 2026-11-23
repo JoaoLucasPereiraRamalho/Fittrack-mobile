@@ -115,3 +115,25 @@ jest.mock("expo-image-picker", () => ({
 jest.mock("expo-document-picker", () => ({
   getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
 }));
+
+/**
+ * WebSocket que nunca conecta: sem isso, um teste que abre o chat tenta a API de verdade em
+ * EXPO_PUBLIC_API_URL e, se houver uma API local rodando, o token falso fecha com 4401 e
+ * encerra a sessão no meio do teste.
+ */
+class DisconnectedWebSocket {
+  static readonly CONNECTING = 0;
+  static readonly OPEN = 1;
+  static readonly CLOSING = 2;
+  static readonly CLOSED = 3;
+  readonly readyState = DisconnectedWebSocket.CONNECTING;
+  addEventListener(): void {}
+  removeEventListener(): void {}
+  send(): void {}
+  close(): void {}
+}
+Object.defineProperty(globalThis, "WebSocket", {
+  configurable: true,
+  writable: true,
+  value: DisconnectedWebSocket,
+});
