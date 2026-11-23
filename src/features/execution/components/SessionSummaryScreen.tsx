@@ -91,7 +91,8 @@ export function SessionSummaryScreen({
         }
       />
       {footer}
-      <Button label="Voltar ao início" onPress={() => router.replace("/inicio")} />
+      {/* As abas já estão na pilha (e com a comemoração do envio); replace criaria outras por cima. */}
+      <Button label="Voltar ao início" onPress={() => router.dismissTo("/inicio")} />
     </Screen>
   );
 }
