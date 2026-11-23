@@ -75,4 +75,12 @@ export {
   type ServerSessionChange,
 } from "./pull-state";
 export { prepareDatabase } from "./prepare";
+export {
+  clearServerSnapshots,
+  loadCelebrated,
+  loadServerSnapshot,
+  markCelebrated,
+  saveServerSnapshot,
+  type ServerSnapshot,
+} from "./server-snapshots";
 export type { LocalDatabase, SqlExecutor, SqlValue } from "./types";

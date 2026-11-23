@@ -8,7 +8,7 @@ import {
   type AuthLogin200,
 } from "@/api/generated/fittrack";
 import { endSession, startSession } from "@/api/session";
-import { clearAnamnesisDraft } from "@/db";
+import { clearAnamnesisDraft, clearServerSnapshots } from "@/db";
 
 export class TrainerOnAppError extends Error {
   constructor() {
@@ -96,6 +96,8 @@ export function useLogout() {
         await endSession();
         // Rascunho de dado de saúde não fica no aparelho depois que a pessoa sai.
         await clearAnamnesisDraft().catch(() => undefined);
+        // Cópias de conquistas (e o que já foi celebrado) são da conta que saiu.
+        await clearServerSnapshots().catch(() => undefined);
       }
     },
   });
