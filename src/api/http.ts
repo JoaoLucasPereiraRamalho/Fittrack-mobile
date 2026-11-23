@@ -3,6 +3,7 @@ import { reportError } from "@/lib/error-tracking";
 import { newId } from "@/lib/ids";
 import { ApiError } from "./errors";
 import { getAccessToken, refreshAccessToken } from "./session";
+import { platformHeader } from "./platform";
 import { emitUpdateRequired } from "./update-required";
 
 // 401 que pede renovação (API.md, seção 10). INVALID_CREDENTIALS é do login e não renova.
@@ -39,6 +40,7 @@ async function send<T>(
   headers.set("Accept-Language", "pt-BR");
   headers.set("X-Client", "mobile");
   headers.set("X-App-Version", appEnv.appVersion);
+  headers.set("X-Platform", platformHeader());
   // Gerado aqui para que até uma falha sem resposta tenha o id que a API usaria no log.
   const sentRequestId = newId();
   headers.set("X-Request-Id", sentRequestId);
@@ -81,7 +83,10 @@ async function send<T>(
       retryAfter,
     );
     if (apiError.isUpdateRequired) {
-      emitUpdateRequired({ minAppVersion: apiError.minAppVersion });
+      emitUpdateRequired({
+        minAppVersion: apiError.minAppVersion,
+        updateUrl: apiError.updateUrl,
+      });
     }
     throw reported(apiError);
   }

@@ -62,6 +62,7 @@ describe("cliente HTTP", () => {
     expect(url).toBe("http://localhost:3000/v1/health");
     const headers = new Headers(init?.headers);
     expect(headers.get("X-App-Version")).toEqual(expect.any(String));
+    expect(headers.get("X-Platform")).toMatch(/^(ANDROID|IOS)$/);
     expect(headers.get("X-Client")).toBe("mobile");
     expect(headers.get("Authorization")).toBe("Bearer tok");
     expect(headers.get("X-Request-Id")).toMatch(UUID);
@@ -201,7 +202,7 @@ describe("cliente HTTP", () => {
       error: {
         code: "UPDATE_REQUIRED",
         message: "Atualize o app.",
-        details: [{ minVersion: "1.4.0" }],
+        details: [{ minVersion: "1.4.0", updateUrl: "https://loja.teste/fittrack" }],
       },
     });
 
@@ -209,7 +210,10 @@ describe("cliente HTTP", () => {
     unsubscribe();
 
     expect(error.code).toBe("UPDATE_REQUIRED");
-    expect(listener).toHaveBeenCalledWith({ minAppVersion: "1.4.0" });
+    expect(listener).toHaveBeenCalledWith({
+      minAppVersion: "1.4.0",
+      updateUrl: "https://loja.teste/fittrack",
+    });
   });
 
   it("aceita 204 sem corpo", async () => {

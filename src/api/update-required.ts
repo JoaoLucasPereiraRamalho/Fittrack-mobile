@@ -1,5 +1,7 @@
 export interface UpdateRequiredEvent {
   minAppVersion: string | null;
+  /** Onde atualizar (loja ou distribuição interna); `null` quando a API não tem link. */
+  updateUrl: string | null;
 }
 
 type Listener = (event: UpdateRequiredEvent) => void;

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { appEnv } from "@/core/env";
 import { newId } from "@/lib/ids";
 import { secureStorage } from "@/lib/secure-storage";
+import { platformHeader } from "./platform";
 
 export type SessionStatus = "unknown" | "anonymous" | "authenticated";
 
@@ -132,6 +133,7 @@ async function postRefresh(refreshToken: string): Promise<RefreshResult> {
         "Content-Type": "application/json",
         "X-Client": "mobile",
         "X-App-Version": appEnv.appVersion,
+        "X-Platform": platformHeader(),
         "X-Request-Id": newId(),
       },
       body: JSON.stringify({ refreshToken }),

@@ -294,6 +294,8 @@ export type CatalogMuscleGroups200 = {
 };
 
 export type ConfigGet200Data = {
+  appUpdateUrlAndroid: string | null;
+  appUpdateUrlIos: string | null;
   /**
      * @maximum 9007199254740991
      * @exclusiveMinimum 0
@@ -301,6 +303,10 @@ export type ConfigGet200Data = {
   inviteExpiresInDays: number;
   /** @pattern ^\d+\.\d+\.\d+$ */
   minAppVersion: string;
+  /** @pattern ^\d+\.\d+\.\d+$ */
+  minAppVersionAndroid: string;
+  /** @pattern ^\d+\.\d+\.\d+$ */
+  minAppVersionIos: string;
   /**
      * @maximum 9007199254740991
      * @exclusiveMinimum 0

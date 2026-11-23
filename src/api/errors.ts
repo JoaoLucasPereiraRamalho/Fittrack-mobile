@@ -86,6 +86,10 @@ export class ApiError extends Error {
     return getString(this.details[0]?.minVersion);
   }
 
+  get updateUrl(): string | null {
+    return getString(this.details[0]?.updateUrl);
+  }
+
   getFieldErrors(): FieldErrors {
     if (this.status !== 422) {
       return {};

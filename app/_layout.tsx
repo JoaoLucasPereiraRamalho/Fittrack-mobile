@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { DatabaseGate } from "@/core/DatabaseGate";
 import { startErrorTracking, wrapRoot } from "@/core/error-tracking";
 import { AppProviders } from "@/core/providers";
+import { UpdateGate } from "@/core/UpdateGate";
 import { SyncRunner } from "@/features/execution";
 
 // Antes da primeira renderização, para capturar também falhas na abertura.
@@ -14,7 +15,9 @@ function RootLayout() {
       <StatusBar style="auto" />
       <DatabaseGate>
         <SyncRunner />
-        <Stack screenOptions={{ headerShown: false }} />
+        <UpdateGate>
+          <Stack screenOptions={{ headerShown: false }} />
+        </UpdateGate>
       </DatabaseGate>
     </AppProviders>
   );
