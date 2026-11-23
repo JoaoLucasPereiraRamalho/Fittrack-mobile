@@ -2,7 +2,7 @@ import { Link, router } from "expo-router";
 import { useSession } from "@/core/session";
 import { Button, Screen, Text } from "@/components/ui";
 import { useLogout } from "@/features/auth";
-import { VideoDataSetting } from "@/features/profile";
+import { unregisterFromPush, VideoDataSetting } from "@/features/profile";
 
 export default function ProfileScreen() {
   const { user } = useSession();
@@ -18,12 +18,18 @@ export default function ProfileScreen() {
       <Link asChild href="/perfil/medidas">
         <Button label="Medidas" variant="secondary" />
       </Link>
+      <Link asChild href="/perfil/notificacoes">
+        <Button label="Notificações" variant="secondary" />
+      </Link>
       <VideoDataSetting />
       <Button
         label="Sair"
         loading={logout.isPending}
         onPress={() =>
-          logout.mutate(undefined, { onSettled: () => router.replace("/login") })
+          // Primeiro tira o aparelho da push (ainda com a sessão), depois sai.
+          void unregisterFromPush().finally(() =>
+            logout.mutate(undefined, { onSettled: () => router.replace("/login") }),
+          )
         }
         variant="secondary"
       />

@@ -24,6 +24,7 @@ const config: ExpoConfig = {
     "expo-localization",
     "expo-image",
     "expo-video",
+    "expo-notifications",
     // Envio de source maps desligado até o projeto do Sentry existir; o build não depende de token.
     ["@sentry/react-native", { disableAutoUpload: true }],
   ],

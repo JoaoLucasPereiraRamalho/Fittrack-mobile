@@ -64,3 +64,23 @@ jest.mock("expo-image", () => {
 });
 
 jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn() }));
+
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { DEFAULT: 3, HIGH: 4 },
+  getPermissionsAsync: jest.fn(async () => ({
+    status: "undetermined",
+    canAskAgain: true,
+  })),
+  requestPermissionsAsync: jest.fn(async () => ({
+    status: "granted",
+    canAskAgain: true,
+  })),
+  getExpoPushTokenAsync: jest.fn(async () => ({
+    type: "expo",
+    data: "ExponentPushToken[teste]",
+  })),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  setNotificationHandler: jest.fn(),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
+}));

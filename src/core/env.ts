@@ -19,6 +19,10 @@ const environmentSchema = z.object({
     z.url("EXPO_PUBLIC_SENTRY_DSN deve ser a URL do DSN do projeto no Sentry"),
   ),
   EXPO_PUBLIC_SENTRY_ENVIRONMENT: emptyAsUndefined(z.string().max(64)),
+  // Id do projeto no EAS (público): o token do serviço de push do Expo é emitido para ele.
+  EXPO_PUBLIC_EAS_PROJECT_ID: emptyAsUndefined(
+    z.uuid("EXPO_PUBLIC_EAS_PROJECT_ID deve ser o id do projeto no EAS"),
+  ),
 });
 
 export interface AppEnv {
@@ -27,6 +31,8 @@ export interface AppEnv {
   sentryDsn: string | undefined;
   /** Ambiente mostrado no Sentry; sem valor, development no modo de desenvolvimento e production no build. */
   sentryEnvironment: string | undefined;
+  /** Sem valor, o app não pede token de push (as preferências continuam valendo no servidor). */
+  easProjectId: string | undefined;
   appVersion: string;
 }
 
@@ -47,6 +53,7 @@ export function parseEnv(
     devBypassAuth: parsed.data.EXPO_PUBLIC_DEV_BYPASS_AUTH,
     sentryDsn: parsed.data.EXPO_PUBLIC_SENTRY_DSN,
     sentryEnvironment: parsed.data.EXPO_PUBLIC_SENTRY_ENVIRONMENT,
+    easProjectId: parsed.data.EXPO_PUBLIC_EAS_PROJECT_ID,
   };
 }
 
@@ -57,6 +64,7 @@ export const appEnv: AppEnv = {
     EXPO_PUBLIC_DEV_BYPASS_AUTH: process.env.EXPO_PUBLIC_DEV_BYPASS_AUTH,
     EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
     EXPO_PUBLIC_SENTRY_ENVIRONMENT: process.env.EXPO_PUBLIC_SENTRY_ENVIRONMENT,
+    EXPO_PUBLIC_EAS_PROJECT_ID: process.env.EXPO_PUBLIC_EAS_PROJECT_ID,
   }),
   appVersion: Constants.expoConfig?.version ?? "0.0.0",
 };

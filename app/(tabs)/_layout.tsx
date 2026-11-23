@@ -1,10 +1,14 @@
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/tabs";
 import { LoadingState } from "@/components/states";
+import { appEnv } from "@/core/env";
 import { useAccessGate } from "@/core/session";
 import { CelebrationHost } from "@/features/gamification";
+import { PushNotifications } from "@/features/profile";
 import { WorkoutSync } from "@/features/workouts";
 import { useTheme } from "@/theme";
+
+const pushConfig = { projectId: appEnv.easProjectId, appVersion: appEnv.appVersion };
 
 const tabs = [
   { name: "inicio", title: "Início" },
@@ -24,6 +28,7 @@ export default function TabsLayout() {
   return (
     <>
       <WorkoutSync />
+      <PushNotifications config={pushConfig} />
       <Tabs
         screenOptions={{
           headerShown: false,

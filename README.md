@@ -45,6 +45,7 @@ No Windows com WSL 2, o aparelho físico não alcança portas abertas dentro do 
 | `EXPO_PUBLIC_API_URL`            | Sim         | URL base da API, incluindo o prefixo `/v1`.                                                                                |
 | `EXPO_PUBLIC_DEV_BYPASS_AUTH`    | Não         | `true` libera as abas sem sessão durante o desenvolvimento. O padrão é `false`.                                            |
 | `EXPO_PUBLIC_SENTRY_DSN`         | Não         | DSN do projeto no Sentry. Vazio desliga o rastreamento de erros.                                                           |
+| `EXPO_PUBLIC_EAS_PROJECT_ID`     | Não         | Id do projeto no EAS, usado para o token de push do Expo. Vazio desliga o registro do aparelho (push).                     |
 | `EXPO_PUBLIC_SENTRY_ENVIRONMENT` | Não         | Ambiente mostrado no Sentry (ex.: `staging`). O padrão é `development` no modo de desenvolvimento e `production` no build. |
 
 As variáveis `EXPO_PUBLIC_*` são incorporadas ao app e não podem conter segredos. O app não inicia se `EXPO_PUBLIC_API_URL` faltar ou for inválida. O DSN do Sentry pode ficar no bundle: ele só permite enviar eventos.

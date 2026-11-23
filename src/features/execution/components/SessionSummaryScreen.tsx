@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { View } from "react-native";
@@ -13,7 +14,14 @@ import { summarize } from "@/features/execution/summary";
 import { SyncStatusBadge } from "./SyncStatusBadge";
 
 /** Resumo do treino finalizado, do aparelho: volume, séries e duração (sem gamificação). */
-export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
+export function SessionSummaryScreen({
+  sessionId,
+  footer,
+}: {
+  sessionId: string;
+  /** Composto pela rota (ex.: convite para ativar notificações, da feature de perfil). */
+  footer?: ReactNode;
+}) {
   const theme = useTheme();
   const sync = useSyncState();
   const data = useQuery({
@@ -82,6 +90,7 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
             : "Sincronize para ver suas conquistas. O treino está salvo no aparelho."
         }
       />
+      {footer}
       <Button label="Voltar ao início" onPress={() => router.replace("/inicio")} />
     </Screen>
   );
