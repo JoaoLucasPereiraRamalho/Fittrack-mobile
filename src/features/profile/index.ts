@@ -6,3 +6,7 @@ export { PushNotifications } from "./push/PushNotifications";
 export { PushPrompt } from "./push/PushPrompt";
 export { routeForNotification } from "./push/notification-target";
 export { unregisterFromPush, type PushConfig } from "./push/push-registration";
+export { ConsentGate } from "./components/ConsentGate";
+export { LegalDocumentScreen } from "./components/LegalDocumentScreen";
+export { PrivacyScreen } from "./components/PrivacyScreen";
+export { PRIVACY_POLICY, TERMS_OF_USE } from "./legal/documents";

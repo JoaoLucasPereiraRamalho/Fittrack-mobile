@@ -1,4 +1,4 @@
-import { Redirect, router } from "expo-router";
+import { Link, Redirect, router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useSession } from "@/api/session";
@@ -147,6 +147,14 @@ export function RegisterForm({ inviteToken, inviteCode }: RegisterFormProps) {
         label="Aceito os Termos e a Política de privacidade."
         onChange={setAcceptedTerms}
       />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.sm }}>
+        <Link asChild href="/termos">
+          <Button label="Ler os Termos de uso" variant="link" />
+        </Link>
+        <Link asChild href="/politica-de-privacidade">
+          <Button label="Ler a Política de privacidade" variant="link" />
+        </Link>
+      </View>
       <Button
         label="Criar conta"
         loading={register.isPending}

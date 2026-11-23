@@ -1,11 +1,12 @@
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { Tabs } from "expo-router/tabs";
 import { LoadingState } from "@/components/states";
 import { appEnv } from "@/core/env";
 import { useAccessGate } from "@/core/session";
 import { CelebrationHost } from "@/features/gamification";
 import { useUnreadMessages } from "@/features/messaging";
-import { PushNotifications } from "@/features/profile";
+import { useLogout } from "@/features/auth";
+import { ConsentGate, PushNotifications, unregisterFromPush } from "@/features/profile";
 import { WorkoutSync } from "@/features/workouts";
 import { useTheme } from "@/theme";
 
@@ -25,11 +26,16 @@ export default function TabsLayout() {
 
   const gate = useAccessGate();
   const unread = useUnreadMessages(gate === "allowed");
+  const logout = useLogout();
+  const leave = () =>
+    void unregisterFromPush().finally(() =>
+      logout.mutate(undefined, { onSettled: () => router.replace("/login") }),
+    );
   if (gate === "loading") return <LoadingState message="Abrindo sua sessão" />;
   if (gate === "denied") return <Redirect href="/login" />;
 
   return (
-    <>
+    <ConsentGate enabled={gate === "allowed"} onLogout={leave}>
       <WorkoutSync />
       <PushNotifications config={pushConfig} />
       <Tabs
@@ -60,6 +66,6 @@ export default function TabsLayout() {
       </Tabs>
       {/* Depois das abas, para a comemoração ficar por cima delas. */}
       <CelebrationHost />
-    </>
+    </ConsentGate>
   );
 }

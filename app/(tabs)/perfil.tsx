@@ -21,6 +21,9 @@ export default function ProfileScreen() {
       <Link asChild href="/perfil/notificacoes">
         <Button label="Notificações" variant="secondary" />
       </Link>
+      <Link asChild href="/perfil/privacidade">
+        <Button label="Privacidade" variant="secondary" />
+      </Link>
       <VideoDataSetting />
       <Button
         label="Sair"
