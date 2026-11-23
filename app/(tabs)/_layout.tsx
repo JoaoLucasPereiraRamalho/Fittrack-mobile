@@ -2,6 +2,7 @@ import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/tabs";
 import { LoadingState } from "@/components/states";
 import { useAccessGate } from "@/core/session";
+import { CelebrationHost } from "@/features/gamification";
 import { WorkoutSync } from "@/features/workouts";
 import { useTheme } from "@/theme";
 
@@ -40,6 +41,8 @@ export default function TabsLayout() {
           />
         ))}
       </Tabs>
+      {/* Depois das abas, para a comemoração ficar por cima delas. */}
+      <CelebrationHost />
     </>
   );
 }

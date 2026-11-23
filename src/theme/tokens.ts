@@ -24,6 +24,8 @@ export const palettes = {
     error: "#b42318",
     errorBg: "#fde8e9",
     focus: "#1f6feb",
+    // TODO(design): fundo atrás de diálogos (não está no tokens.json); a tinta com transparência.
+    overlay: "#0e1830b3",
   },
   dark: {
     surface: "#19284a",
@@ -49,6 +51,8 @@ export const palettes = {
     error: "#ff9a9e",
     errorBg: "#4a1a1d",
     focus: "#6fb1ff",
+    // TODO(design): fundo atrás de diálogos (não está no tokens.json).
+    overlay: "#0a1226cc",
   },
 } as const;
 

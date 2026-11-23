@@ -153,7 +153,7 @@ describe("conquistas do aluno", () => {
       ),
     ).toBeOnTheScreen();
     online = true;
-    fireEvent.press(screen.getByRole("button", { name: /Tentar/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /Tentar/ }));
     expect(await screen.findByText("3 sem.")).toBeOnTheScreen();
   });
 });
