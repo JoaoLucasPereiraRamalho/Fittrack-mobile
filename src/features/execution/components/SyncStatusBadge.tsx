@@ -13,7 +13,7 @@ export function SyncStatusBadge() {
   const label = statusLabel(state);
   const colors = {
     synced: { bg: theme.colors.successBg, fg: "success" as const },
-    pending: { bg: theme.colors.primarySoft, fg: "ink2" as const },
+    pending: { bg: theme.colors.primarySoft, fg: "text" as const },
     offline: { bg: theme.colors.warningBg, fg: "warning" as const },
     error: { bg: theme.colors.errorBg, fg: "error" as const },
   }[status];

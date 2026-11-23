@@ -1,4 +1,5 @@
-import { View } from "react-native";
+import { useEffect } from "react";
+import { AccessibilityInfo, Platform, View } from "react-native";
 import { useTheme } from "@/theme";
 import { Text } from "./Text";
 
@@ -7,11 +8,19 @@ interface NoticeProps {
   tone?: "info" | "success" | "error";
 }
 
-/** Caixa de aviso do design system; erro é anunciado assim que aparece. */
+/**
+ * Caixa de aviso do design system; sucesso e erro são anunciados assim que aparecem. A região
+ * viva só existe no Android, então no iOS o anúncio é pedido ao VoiceOver.
+ */
 export function Notice({ message, tone = "info" }: NoticeProps) {
   const theme = useTheme();
+  useEffect(() => {
+    if (Platform.OS === "ios" && tone !== "info") {
+      AccessibilityInfo.announceForAccessibility(message);
+    }
+  }, [message, tone]);
   const colors = {
-    info: { bg: theme.colors.primarySoft, fg: "ink2" as const },
+    info: { bg: theme.colors.primarySoft, fg: "text" as const },
     success: { bg: theme.colors.successBg, fg: "success" as const },
     error: { bg: theme.colors.errorBg, fg: "error" as const },
   }[tone];

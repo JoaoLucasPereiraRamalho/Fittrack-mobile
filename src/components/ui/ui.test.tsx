@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Text as NativeText } from "react-native";
-import { Button, Screen, Spinner, Text, TextField } from "@/components/ui";
+import { AccessibilityInfo, Platform, Text as NativeText } from "react-native";
+import { Button, Notice, Screen, Spinner, Text, TextField } from "@/components/ui";
 
 describe("componentes base", () => {
   it("Text de título é anunciado como cabeçalho", async () => {
@@ -59,5 +59,24 @@ describe("componentes base", () => {
       </Screen>,
     );
     expect(screen.getByText("Conteúdo rolável")).toBeOnTheScreen();
+  });
+
+  it("aviso de sucesso ou erro é lido pelo VoiceOver no iOS; informativo não", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    const os = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "ios" });
+    try {
+      const { rerender } = await render(
+        <Notice message="Série 1 registrada." tone="success" />,
+      );
+      await rerender(<Notice message="Sem conexão." tone="info" />);
+      await rerender(<Notice message="Não foi possível salvar." tone="error" />);
+      expect(announce.mock.calls).toEqual([
+        ["Série 1 registrada."],
+        ["Não foi possível salvar."],
+      ]);
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: os });
+    }
   });
 });
