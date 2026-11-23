@@ -21,7 +21,7 @@ const pullPage = (overrides: Partial<PullData> = {}): SyncPullChanges200 => ({
     activeMesocycle: { id: "0193e600-0000-7000-8000-000000000001", version: 1 },
     mesocycleChanged: false,
     link: { status: "ACTIVE", trainerId: "0193b000-0000-7000-8000-000000000001" },
-    gamification: null,
+    gamification: { currentStreak: 0, bestStreak: 0, completedWeeks: 0 },
     newMessages: null,
     unreadNotifications: 0,
     sessionChanges: [],

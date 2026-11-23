@@ -127,6 +127,7 @@ export class FakeSyncServer {
           personalRecords: [],
           countedForGamification: null,
           notCountedReason: null,
+          lateAccepted: null,
           unlockedBadges: [],
           pendingConfirmations: [],
         },
