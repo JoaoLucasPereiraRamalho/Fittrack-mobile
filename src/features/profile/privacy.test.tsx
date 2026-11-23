@@ -42,11 +42,13 @@ function consents(overrides: Record<string, unknown> = {}) {
 const page = { limit: 20, nextCursor: null, hasMore: false };
 let state = consents();
 let accessLog: unknown[] = [];
+let deletion: unknown = null;
 
 beforeEach(async () => {
   appEnv.devBypassAuth = false;
   state = consents();
   accessLog = [];
+  deletion = null;
   await prepareDatabase();
   await clearServerSnapshots();
   jest.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
@@ -71,6 +73,35 @@ beforeEach(async () => {
     }
     if (url.pathname.endsWith("/me/consents"))
       return jsonResponse(200, { data: state });
+    if (url.pathname.endsWith("/me/data-export") && method === "POST") {
+      return jsonResponse(202, {
+        data: {
+          id: "e1",
+          status: "PENDING",
+          requestedAt: "2026-11-23T12:00:00Z",
+          completedAt: null,
+          expiresAt: null,
+          downloadUrl: null,
+          sizeBytes: null,
+        },
+      });
+    }
+    if (url.pathname.endsWith("/me/data-export"))
+      return jsonResponse(200, { data: null });
+    if (url.pathname.endsWith("/v1/me") && method === "DELETE") {
+      return jsonResponse(202, {
+        data: {
+          requestedAt: "2026-11-23T12:00:00Z",
+          scheduledFor: "2026-11-30T12:00:00Z",
+        },
+      });
+    }
+    if (url.pathname.endsWith("/me/deletion") && method === "DELETE") {
+      deletion = null;
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname.endsWith("/me/deletion"))
+      return jsonResponse(200, { data: deletion });
     if (url.pathname.endsWith("/me/privacy/access-log")) {
       return jsonResponse(200, { data: accessLog, page });
     }
@@ -197,6 +228,59 @@ describe("tela de privacidade", () => {
       );
     await renderRouter("./app", { initialUrl: "/perfil/privacidade" });
     expect(await screen.findByRole("button", { name: /Tentar/ })).toBeOnTheScreen();
+  });
+});
+
+describe("exportação e exclusão", () => {
+  it("pede a exportação com a senha e mostra que está preparando", async () => {
+    await renderRouter("./app", { initialUrl: "/perfil/privacidade" });
+    await fireEvent.changeText(
+      await screen.findByLabelText("Senha atual para exportar"),
+      "Senha1234",
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Pedir exportação" }));
+
+    expect(await screen.findByText(/Preparando o arquivo/)).toBeOnTheScreen();
+    const post = jest
+      .mocked(globalThis.fetch)
+      .mock.calls.find(
+        ([input, init]) =>
+          init?.method === "POST" && String(input).endsWith("/me/data-export"),
+      );
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ password: "Senha1234" });
+  });
+
+  it("excluir pede senha e confirmação, encerra a sessão e vai ao login", async () => {
+    const router = await renderRouter("./app", { initialUrl: "/perfil/privacidade" });
+    const remove = await screen.findByRole("button", { name: "Excluir conta" });
+    expect(remove).toBeDisabled();
+
+    await fireEvent.changeText(
+      screen.getByLabelText("Senha atual para excluir"),
+      "Senha1234",
+    );
+    await fireEvent.press(
+      screen.getByRole("checkbox", {
+        name: "Entendo que a exclusão não pode ser desfeita depois do prazo.",
+      }),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir conta" }));
+
+    await waitFor(() => expect(router.getPathname()).toBe("/login"));
+  });
+
+  it("com exclusão agendada dá para desistir", async () => {
+    deletion = {
+      requestedAt: "2026-11-23T12:00:00Z",
+      scheduledFor: "2026-11-30T12:00:00Z",
+    };
+    await renderRouter("./app", { initialUrl: "/perfil/privacidade" });
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Desistir da exclusão" }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Excluir conta" }),
+    ).toBeOnTheScreen();
   });
 });
 

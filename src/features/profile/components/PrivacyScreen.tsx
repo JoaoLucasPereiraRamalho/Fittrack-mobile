@@ -4,6 +4,10 @@ import { ApiError } from "@/api/errors";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Button, Notice, Screen, Text } from "@/components/ui";
 import { formatDayTime } from "@/lib/time";
+import {
+  AccountDeletionSection,
+  DataExportSection,
+} from "@/features/profile/components/AccountSections";
 import { useTheme } from "@/theme";
 import {
   useAccessLog,
@@ -129,6 +133,9 @@ export function PrivacyScreen() {
           </View>
         )}
       </View>
+
+      <DataExportSection />
+      <AccountDeletionSection />
     </Screen>
   );
 }
