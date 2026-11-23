@@ -24,6 +24,9 @@ export default function ProfileScreen() {
       <Link asChild href="/perfil/privacidade">
         <Button label="Privacidade" variant="secondary" />
       </Link>
+      <Link asChild href="/perfil/feedback">
+        <Button label="Enviar feedback" variant="secondary" />
+      </Link>
       <VideoDataSetting />
       <Button
         label="Sair"
