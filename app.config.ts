@@ -7,15 +7,17 @@ const config: ExpoConfig = {
   version: "0.1.0",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
+  // Identificadores das lojas: trocar depois da primeira distribuição vira outro app no aparelho.
   ios: {
-    // TODO: definir o identificador definitivo antes da distribuição (FT-58).
-    bundleIdentifier: "com.example.fittrack",
+    bundleIdentifier: "app.fittrackpro.mobile",
     supportsTablet: false,
   },
   android: {
-    // TODO: definir o pacote definitivo antes da distribuição (FT-58).
-    package: "com.example.fittrack",
+    package: "app.fittrackpro.mobile",
+    // O seletor de imagens só escolhe e tira fotos; vídeo com áudio não é usado.
+    blockedPermissions: ["android.permission.RECORD_AUDIO"],
   },
+  // TODO(design): ícone, ícone adaptativo e splash com a identidade do produto.
   plugins: [
     "expo-router",
     "expo-status-bar",
@@ -32,6 +34,7 @@ const config: ExpoConfig = {
           "O FitTrack usa suas fotos para você enviar imagens ao seu treinador.",
         cameraPermission:
           "O FitTrack usa a câmera para você fotografar e enviar ao seu treinador.",
+        microphonePermission: false,
       },
     ],
     // Envio de source maps desligado até o projeto do Sentry existir; o build não depende de token.
@@ -40,6 +43,10 @@ const config: ExpoConfig = {
   experiments: {
     typedRoutes: true,
   },
+  // Build no EAS: o id do projeto vem da mesma variável que o app usa para a push.
+  ...(process.env.EXPO_PUBLIC_EAS_PROJECT_ID && {
+    extra: { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } },
+  }),
 };
 
 export default config;

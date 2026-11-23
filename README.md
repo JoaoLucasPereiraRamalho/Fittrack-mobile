@@ -75,6 +75,32 @@ Enquanto a sessão real não existe, as abas só abrem com `EXPO_PUBLIC_DEV_BYPA
 | `pnpm format`       | Formata os arquivos com Prettier.                                         |
 | `pnpm api:generate` | Gera o cliente tipado em `src/api/generated/` a partir do `openapi.json`. |
 
+## Distribuição interna (beta)
+
+Os builds de teste saem pelo EAS Build (`eas.json`), sem passar pelas lojas: perfil `preview`, distribuição interna, APK no Android e build ad hoc no iOS. O perfil `production` fica pronto para a loja quando o beta terminar. Os números de build sobem sozinhos (`appVersionSource: remote`); a versão que a API compara com a mínima (`X-App-Version`) é a `version` do `app.config.ts`.
+
+Configuração (uma vez, com a conta do Expo do projeto):
+
+1. `npx eas-cli login` e `npx eas-cli init`; copie o id do projeto para `EXPO_PUBLIC_EAS_PROJECT_ID` (no `.env` local e nos ambientes do EAS). O `app.config.ts` o usa como `extra.eas.projectId`.
+2. Crie as variáveis dos ambientes `preview` e `production` no EAS (`npx eas-cli env:create`): `EXPO_PUBLIC_API_URL` (API de homologação no `preview`, de produção no `production`), `EXPO_PUBLIC_EAS_PROJECT_ID`, `EXPO_PUBLIC_SENTRY_DSN` e `EXPO_PUBLIC_SENTRY_ENVIRONMENT`. Nenhuma delas é segredo: vão para o bundle.
+3. **iOS:** exige uma conta Apple Developer paga. Cada aparelho de teste precisa ser registrado antes do build: `npx eas-cli device:create` gera um link que a pessoa abre no iPhone.
+4. Ícone e splash ainda são os padrões do Expo (`TODO(design)` no `app.config.ts`).
+
+Gerar e compartilhar:
+
+```bash
+npx eas-cli build --profile preview --platform android
+npx eas-cli build --profile preview --platform ios
+```
+
+Ao terminar, o EAS mostra a página do build com link e QR code; é ele que vai para quem testa.
+
+**Para quem testa:**
+
+- **Android:** abra o link no celular, toque em Instalar e baixe o arquivo. Na primeira vez, o Android pede para permitir a instalação vinda do navegador: autorize só para esse app. Para atualizar, instale o link do build novo por cima (os treinos salvos continuam).
+- **iPhone:** abra antes o link de registro do aparelho (passo 3), instale o perfil que ele pede e avise quem gera o build. Depois do build novo, abra o link do build e toque em Instalar. Se o app não abrir, vá em Ajustes > Privacidade e Segurança > Modo de Desenvolvedor e ligue.
+- Se a tela "Atualize o app" aparecer, peça o link do build novo: os treinos salvos no celular não se perdem.
+
 ## Fluxo crítico
 
 `src/test/offline-workout-flow.test.tsx` cobre o fluxo mais importante do app de ponta a ponta,
