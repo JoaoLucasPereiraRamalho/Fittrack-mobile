@@ -25,12 +25,12 @@ Legenda: **auto** = coberto por teste que roda no CI; **código** = conferido na
 
 O spike FT-6 (branch `spike/perf`) definiu as metas e o método, mas ficou sem números porque não havia aparelho Android. O que dá para medir sem aparelho foi medido de novo com o app completo; o resto continua pendente.
 
-| Medição                          | Meta do spike            | App completo                        | Situação |
-| -------------------------------- | ------------------------ | ----------------------------------- | -------- |
-| 500 gravações de série (total)   | ≤ 5 s                    | 125 a 219 ms por rodada (5 rodadas) | atende   |
-| Por gravação (média / pior)      | ~10 ms                   | 0,33 ms / 2 ms                      | atende   |
-| Abertura a frio                  | ≤ 2 s (pior ≤ 3 s)       | —                                   | aparelho |
-| Toque em "Concluir" até o quadro | ≤ 100 ms (pior ≤ 200 ms) | —                                   | aparelho |
-| Rolagem (quadros lentos)         | ≤ 5%                     | —                                   | aparelho |
+| Medição                          | Meta do spike            | App completo                                                      | Situação |
+| -------------------------------- | ------------------------ | ----------------------------------------------------------------- | -------- |
+| 500 gravações de série (total)   | ≤ 5 s                    | 125 a 219 ms por rodada (Sprint 9); 34 a 57 ms na 1.0 (5 rodadas) | atende   |
+| Por gravação (média / pior)      | ~10 ms                   | 0,33 ms / 2 ms (Sprint 9); 0,07–0,11 ms / 8 ms na 1.0             | atende   |
+| Abertura a frio                  | ≤ 2 s (pior ≤ 3 s)       | —                                                                 | aparelho |
+| Toque em "Concluir" até o quadro | ≤ 100 ms (pior ≤ 200 ms) | —                                                                 | aparelho |
+| Rolagem (quadros lentos)         | ≤ 5%                     | —                                                                 | aparelho |
 
-As gravações usam o caminho real (`saveLocalSet`: série e linha da fila na mesma transação), com o SQLite embutido do Node e banco em memória. Mostram que o custo do código é pequeno, mas não incluem o disco do aparelho; o número de referência continua sendo o do aparelho, medido com o método do spike (`adb shell am start -W`, painel de medições e `dumpsys gfxinfo`) num build de distribuição interna.
+As gravações usam o caminho real (`saveLocalSet`: série e linha da fila na mesma transação), com o SQLite embutido do Node e banco em memória. Relatório comparativo da versão final: `fittrack-api/docs/perf/relatorio-final.md`. Mostram que o custo do código é pequeno, mas não incluem o disco do aparelho; o número de referência continua sendo o do aparelho, medido com o método do spike (`adb shell am start -W`, painel de medições e `dumpsys gfxinfo`) num build de distribuição interna.
