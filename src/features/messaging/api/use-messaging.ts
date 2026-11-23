@@ -6,6 +6,7 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 import {
+  messagingAttachmentUrl,
   messagingHistory,
   messagingList,
   messagingRead,
@@ -143,4 +144,19 @@ export function addToHistory(
       };
     },
   );
+}
+
+/** URL assinada do anexo (vale poucos minutos; o cache acompanha). */
+export function useAttachmentUrl(
+  conversationId: string,
+  messageId: string,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: [...messagingKeys.all, "attachment", messageId] as const,
+    enabled,
+    staleTime: 4 * 60_000,
+    queryFn: async () =>
+      (await messagingAttachmentUrl(conversationId, messageId)).data.url,
+  });
 }

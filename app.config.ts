@@ -25,6 +25,15 @@ const config: ExpoConfig = {
     "expo-image",
     "expo-video",
     "expo-notifications",
+    [
+      "expo-image-picker",
+      {
+        photosPermission:
+          "O FitTrack usa suas fotos para você enviar imagens ao seu treinador.",
+        cameraPermission:
+          "O FitTrack usa a câmera para você fotografar e enviar ao seu treinador.",
+      },
+    ],
     // Envio de source maps desligado até o projeto do Sentry existir; o build não depende de token.
     ["@sentry/react-native", { disableAutoUpload: true }],
   ],

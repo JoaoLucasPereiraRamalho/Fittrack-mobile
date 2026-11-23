@@ -84,3 +84,34 @@ jest.mock("expo-notifications", () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   getLastNotificationResponseAsync: jest.fn(async () => null),
 }));
+
+jest.mock("expo-file-system/legacy", () => ({
+  FileSystemUploadType: { BINARY_CONTENT: 0, MULTIPART: 1 },
+  createUploadTask: jest.fn(
+    (
+      _url: string,
+      _uri: string,
+      _options: unknown,
+      onProgress?: (data: unknown) => void,
+    ) => ({
+      uploadAsync: jest.fn(async () => {
+        onProgress?.({ totalBytesSent: 100, totalBytesExpectedToSend: 100 });
+        return { status: 200, headers: {}, body: "" };
+      }),
+      cancelAsync: jest.fn(async () => undefined),
+    }),
+  ),
+}));
+
+jest.mock("expo-image-picker", () => ({
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  requestCameraPermissionsAsync: jest.fn(async () => ({
+    granted: true,
+    status: "granted",
+  })),
+}));
+
+jest.mock("expo-document-picker", () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));

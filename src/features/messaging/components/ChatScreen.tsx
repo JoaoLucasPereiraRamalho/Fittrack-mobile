@@ -1,15 +1,25 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Image } from "expo-image";
+import * as Linking from "expo-linking";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { ApiError } from "@/api/errors";
 import { useRealtimeEvent, useRealtimeReconnect } from "@/api/realtime";
+import {
+  uploadFile,
+  UploadCancelledError,
+  type LocalFile,
+  type UploadHandle,
+} from "@/api/uploads";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Button, Notice, Screen, Text, TextField } from "@/components/ui";
 import { formatDayTime } from "@/lib/time";
 import { syncEngine } from "@/sync";
 import { useTheme } from "@/theme";
+import { pickAttachment, type PickSource } from "@/features/messaging/attachments";
 import {
   addToHistory,
+  useAttachmentUrl,
   messagingKeys,
   useConversations,
   useDiscardMessage,
@@ -23,6 +33,20 @@ import {
 } from "@/features/messaging/api/use-messaging";
 
 const MAX_LENGTH = 2000;
+
+const PICK_PROBLEM: Record<string, string> = {
+  type: "Anexe uma foto (JPG ou PNG) ou um PDF.",
+  size: "O arquivo passa de 10 MB.",
+  permission: "Libere a câmera nas configurações do celular para tirar a foto.",
+};
+
+/** Anexo escolhido, enquanto sobe ou depois de pronto. */
+interface Draft {
+  file: LocalFile;
+  progress: number;
+  fileId: string | null;
+  error: string | null;
+}
 
 const FAILURE: Record<string, string> = {
   LINK_NOT_ACTIVE: "O acompanhamento foi encerrado; a mensagem não foi enviada.",
@@ -83,6 +107,50 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
   const discard = useDiscardMessage(conversation.id);
   const markRead = useMarkRead(conversation.id);
   const [text, setText] = useState("");
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const upload = useRef<UploadHandle | null>(null);
+
+  const attach = async (source: PickSource) => {
+    setChoosing(false);
+    const picked = await pickAttachment(source);
+    if (!picked.ok) {
+      setProblem(
+        picked.reason === "cancelled" ? null : (PICK_PROBLEM[picked.reason] ?? null),
+      );
+      return;
+    }
+    setProblem(null);
+    upload.current?.cancel();
+    const file = picked.file;
+    setDraft({ file, progress: 0, fileId: null, error: null });
+    const handle = uploadFile("CHAT_ATTACHMENT", file, (progress) =>
+      setDraft((d) => (d?.file === file ? { ...d, progress } : d)),
+    );
+    upload.current = handle;
+    try {
+      const fileId = await handle.done;
+      setDraft((d) => (d?.file === file ? { ...d, fileId, progress: 100 } : d));
+    } catch (error) {
+      if (error instanceof UploadCancelledError) return;
+      setDraft((d) =>
+        d?.file === file
+          ? {
+              ...d,
+              error:
+                "Não foi possível enviar o arquivo. Verifique a conexão e tente de novo.",
+            }
+          : d,
+      );
+    }
+  };
+
+  const cancelDraft = () => {
+    upload.current?.cancel();
+    upload.current = null;
+    setDraft(null);
+  };
 
   // A fila roda no motor de sincronização: ao terminar uma rodada, a tela relê o que saiu.
   useEffect(
@@ -113,11 +181,24 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
   const known = new Set(messages.map((m) => m.id));
   const waiting = (pending.data ?? []).filter((p) => !known.has(p.messageId));
 
+  const uploading = draft !== null && draft.fileId === null && draft.error === null;
+  const canSend =
+    !conversation.readOnly &&
+    !uploading &&
+    (text.trim().length > 0 || Boolean(draft?.fileId));
+
   const submit = () => {
+    if (!canSend) return;
     const value = text.trim();
-    if (!value || conversation.readOnly) return;
-    send.mutate({ text: value });
+    send.mutate({
+      text: value || null,
+      ...(draft?.fileId
+        ? { attachment: { fileId: draft.fileId, name: draft.file.name } }
+        : {}),
+    });
     setText("");
+    setDraft(null);
+    upload.current = null;
   };
 
   return (
@@ -146,6 +227,11 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
       <View accessibilityLabel="Mensagens" style={{ gap: theme.spacing.sm }}>
         {messages.map((message) => (
           <Bubble
+            attachment={
+              message.attachment ? (
+                <AttachmentView conversationId={conversation.id} message={message} />
+              ) : null
+            }
             key={message.id}
             mine={message.sender.id !== conversation.participant.id}
             status={
@@ -162,6 +248,11 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
         {waiting.map((message) => (
           <View key={message.messageId} style={{ gap: theme.spacing.xs }}>
             <Bubble
+              attachment={
+                message.attachmentName ? (
+                  <Text variant="caption">{`Anexo: ${message.attachmentName}`}</Text>
+                ) : null
+              }
               mine
               status={
                 message.state === "FAILED"
@@ -194,6 +285,75 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
           </View>
         ))}
       </View>
+      {problem ? <Notice message={problem} tone="error" /> : null}
+      {draft ? (
+        <View style={{ gap: theme.spacing.sm }}>
+          {draft.file.type.startsWith("image/") ? (
+            <Image
+              accessibilityLabel={`Prévia de ${draft.file.name}`}
+              source={{ uri: draft.file.uri }}
+              style={{
+                width: theme.spacing.xxl * 3,
+                height: theme.spacing.xxl * 3,
+                borderRadius: theme.radii.md,
+              }}
+            />
+          ) : null}
+          <Text variant="label">{draft.file.name}</Text>
+          {draft.error ? (
+            <Notice message={draft.error} tone="error" />
+          ) : draft.fileId ? (
+            <Text tone="textSecondary" variant="caption">
+              Pronto para enviar
+            </Text>
+          ) : (
+            <View
+              accessibilityLabel={`Envio de ${draft.file.name}`}
+              accessibilityRole="progressbar"
+              accessibilityValue={{ min: 0, max: 100, now: draft.progress }}
+              accessible
+              style={{
+                height: theme.spacing.xs,
+                borderRadius: theme.radii.sm,
+                backgroundColor: theme.colors.border,
+                overflow: "hidden",
+              }}
+            >
+              <View
+                style={{
+                  width: `${draft.progress}%`,
+                  height: "100%",
+                  backgroundColor: theme.colors.primary,
+                }}
+              />
+            </View>
+          )}
+          <Button
+            label={uploading ? "Cancelar envio" : "Remover anexo"}
+            onPress={cancelDraft}
+            variant="link"
+          />
+        </View>
+      ) : null}
+      {choosing ? (
+        <View style={{ gap: theme.spacing.xs }}>
+          <Button
+            label="Escolher foto"
+            onPress={() => void attach("library")}
+            variant="secondary"
+          />
+          <Button
+            label="Tirar foto"
+            onPress={() => void attach("camera")}
+            variant="secondary"
+          />
+          <Button
+            label="Escolher PDF"
+            onPress={() => void attach("document")}
+            variant="secondary"
+          />
+        </View>
+      ) : null}
       <TextField
         editable={!conversation.readOnly}
         label="Mensagem"
@@ -203,7 +363,13 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
         value={text}
       />
       <Button
-        disabled={conversation.readOnly || text.trim().length === 0}
+        disabled={conversation.readOnly}
+        label={choosing ? "Fechar opções de anexo" : "Anexar"}
+        onPress={() => setChoosing((open) => !open)}
+        variant="secondary"
+      />
+      <Button
+        disabled={!canSend}
         label="Enviar"
         loading={send.isPending}
         onPress={submit}
@@ -217,11 +383,13 @@ function Bubble({
   time,
   mine,
   status,
+  attachment = null,
 }: {
   text: string | null;
   time: string;
   mine: boolean;
   status: string | null;
+  attachment?: ReactNode;
 }) {
   const theme = useTheme();
   return (
@@ -237,9 +405,55 @@ function Bubble({
       }}
     >
       {text ? <Text>{text}</Text> : null}
+      {attachment}
       <Text tone="textMuted" variant="caption">
         {status ? `${time} · ${status}` : time}
       </Text>
+    </View>
+  );
+}
+
+/** Anexo de uma mensagem: miniatura da imagem e "Abrir" pela URL assinada (só participantes). */
+function AttachmentView({
+  conversationId,
+  message,
+}: {
+  conversationId: string;
+  message: Message;
+}) {
+  const theme = useTheme();
+  const attachment = message.attachment!;
+  const isImage = attachment.contentType.startsWith("image/");
+  const url = useAttachmentUrl(conversationId, message.id, true);
+  const [failed, setFailed] = useState(false);
+  return (
+    <View style={{ gap: theme.spacing.xs }}>
+      {isImage && url.data ? (
+        <Image
+          accessibilityLabel={attachment.fileName}
+          contentFit="cover"
+          source={{ uri: url.data }}
+          style={{
+            width: theme.spacing.xxl * 4,
+            height: theme.spacing.xxl * 4,
+            borderRadius: theme.radii.md,
+          }}
+        />
+      ) : null}
+      <Button
+        disabled={!url.data}
+        label={`Abrir ${attachment.fileName}`}
+        onPress={() => {
+          setFailed(false);
+          if (url.data) void Linking.openURL(url.data).catch(() => setFailed(true));
+        }}
+        variant="link"
+      />
+      {failed || url.isError ? (
+        <Text tone="error" variant="caption">
+          Não foi possível abrir o anexo agora.
+        </Text>
+      ) : null}
     </View>
   );
 }
