@@ -3,15 +3,17 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { Text } from "@/components/ui";
 import { useTheme } from "@/theme";
 import { useLocalWorkout } from "@/features/workouts/hooks/use-local-workout";
+import { useTodaySessionId } from "@/features/workouts/hooks/use-today-session";
 import { SessionCard } from "./SessionCard";
 
 /**
- * O treino da vez no Início, lido do aparelho. Sugestão simples: a primeira sessão da rotação.
- * TODO(contrato): a rotação de verdade vem de GET /me/workouts/today (FT-32).
+ * O treino da vez no Início, lido do aparelho. A rotação vem de GET /me/workouts/today; sem ela
+ * (offline ou sessão que ainda não foi baixada), a primeira sessão da ficha.
  */
 export function NextWorkoutCard() {
   const theme = useTheme();
   const mesocycle = useLocalWorkout();
+  const todayId = useTodaySessionId();
 
   if (mesocycle.isPending) return <LoadingState message="Carregando seu treino" />;
   if (mesocycle.isError) {
@@ -22,7 +24,8 @@ export function NextWorkoutCard() {
       />
     );
   }
-  const next = mesocycle.data?.mesocycle.sessions[0];
+  const sessions = mesocycle.data?.mesocycle.sessions ?? [];
+  const next = sessions.find((session) => session.id === todayId) ?? sessions[0];
   if (!mesocycle.data || !next) {
     return (
       <EmptyState

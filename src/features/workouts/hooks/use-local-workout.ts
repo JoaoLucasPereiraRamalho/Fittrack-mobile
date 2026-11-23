@@ -11,6 +11,7 @@ import {
 export const workoutKeys = {
   all: ["workouts"] as const,
   local: () => [...workoutKeys.all, "local"] as const,
+  today: () => [...workoutKeys.all, "today"] as const,
   session: (id: string) => [...workoutKeys.all, "session", id] as const,
 };
 

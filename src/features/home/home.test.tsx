@@ -48,6 +48,7 @@ let unread = 1;
 let list: ReturnType<typeof notice>[] = [];
 let active: typeof mesocycle | null = mesocycle;
 let failNotifications = false;
+let todayId: string | null = null;
 let fetchSpy: jest.SpyInstance;
 
 beforeEach(async () => {
@@ -55,12 +56,23 @@ beforeEach(async () => {
   list = [notice("n1", null), notice("n2", "2026-11-21T10:00:00Z")];
   active = mesocycle;
   failNotifications = false;
+  todayId = null;
   appEnv.devBypassAuth = false;
   fetchSpy = jest.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = new URL(String(input));
     const path = url.pathname.replace(/^\/v1/, "");
     if (path === "/me/mesocycle/active")
       return Promise.resolve(jsonResponse(200, { data: active }));
+    if (path === "/me/workouts/today" && todayId)
+      return Promise.resolve(
+        jsonResponse(200, {
+          data: {
+            greetingName: "Ana",
+            workout: { prescribedSessionId: todayId, name: "Treino B" },
+            weekFrequency: [],
+          },
+        }),
+      );
     if (path === "/notifications/unread-count")
       return Promise.resolve(jsonResponse(200, { data: { unread } }));
     if (path === "/notifications/read") {
@@ -115,6 +127,16 @@ describe("início", () => {
     expect(
       await screen.findByRole("button", { name: "Notificações, 1 não lida" }),
     ).toBeOnTheScreen();
+  });
+
+  it("sugere a sessão da vez que o servidor indica, lida do aparelho", async () => {
+    todayId = "s2";
+    await renderRouter("./app", { initialUrl: "/inicio" });
+
+    expect(
+      await screen.findByRole("button", { name: /^Hipertrofia ABC, Treino B/ }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Treino A/ })).toBeNull();
   });
 
   it("sem ficha ativa mostra o estado vazio", async () => {
