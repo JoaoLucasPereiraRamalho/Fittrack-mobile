@@ -4,7 +4,7 @@ const config: ExpoConfig = {
   name: "FitTrack",
   slug: "fittrack-mobile",
   scheme: "fittrack",
-  version: "0.1.0",
+  version: "1.0.0",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   // Identificadores das lojas: trocar depois da primeira distribuição vira outro app no aparelho.
