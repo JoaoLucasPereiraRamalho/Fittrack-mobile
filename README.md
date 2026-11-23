@@ -135,7 +135,7 @@ O projeto usa o Expo SDK 58 (React Native 0.88). A partir do SDK 55, a Nova Arqu
 - `app/`: rotas do Expo Router, finas. Grupos `(auth)` (login, cadastro, esqueci a senha, convite) e `(tabs)` (Início, Treinos, Evolução, Conquistas, Perfil).
 - `src/core/`: provedores, configuração de ambiente, sessão e preparação do banco na abertura.
 - `src/api/`: cliente HTTP, erros, configuração do TanStack Query e destino do cliente gerado.
-- `src/db/`: banco local SQLite e executor de migrações numeradas.
+- `src/db/`: banco local SQLite, executor de migrações numeradas e repositórios (ficha baixada, sessões, séries e fila).
 - `src/sync/`: fila de mutações e sincronização (FT-33).
 - `src/features/`: áreas de funcionalidade; uma feature não importa outra.
 - `src/components/ui/`: componentes base, sem dependência de features, API ou banco.
@@ -148,7 +148,7 @@ O projeto usa o Expo SDK 58 (React Native 0.88). A partir do SDK 55, a Nova Arqu
 
 Os provedores e a configuração ficam em `src/core` e não em `src/app` porque o Expo Router usa `src/app` como pasta de rotas quando ela existe.
 
-Os tokens em `src/theme/tokens.ts` usam valores neutros provisórios marcados com `TODO(design)`.
+Os tokens em `src/theme/tokens.ts` seguem o design do projeto, com o primário (`#175fcc`) e o verde de sucesso (`#0e7442`) mais escuros para chegar ao contraste AA, iguais aos do painel web (`src/theme/contrast.test.ts`). Ainda provisórios, marcados com `TODO(design)`: o fundo atrás de diálogos e o ícone do sino.
 
 ## Dados no aparelho
 
@@ -157,7 +157,7 @@ Os tokens em `src/theme/tokens.ts` usam valores neutros provisórios marcados co
 
 ## API e contrato
 
-As chamadas à API usam o cliente gerado com [orval](https://orval.dev) a partir do `openapi.json` publicado nas releases do backend: uma função tipada por rota em `src/api/generated/fittrack.ts` (não editar à mão; telas nunca chamam `fetch`). Todas passam pela instância única `apiFetch` (`src/api/http.ts`), que envia `X-App-Version`, `X-Client: mobile`, `Accept-Language`, `X-Request-Id` e o access token, renova a sessão quando a API responde `TOKEN_EXPIRED`, converte falhas em `ApiError` e avisa quando a API responde `426 UPDATE_REQUIRED`.
+As chamadas à API usam o cliente gerado com [orval](https://orval.dev) a partir do `openapi.json` publicado nas releases do backend: uma função tipada por rota em `src/api/generated/fittrack.ts` (não editar à mão; telas nunca chamam `fetch`). Todas passam pela instância única `apiFetch` (`src/api/http.ts`), que envia `X-App-Version`, `X-Client: mobile`, `X-Platform` (`ANDROID` ou `IOS`, para a versão mínima por plataforma), `Accept-Language`, `X-Request-Id` e o access token, renova a sessão quando a API responde `TOKEN_EXPIRED`, converte falhas em `ApiError` e avisa quando a API responde `426 UPDATE_REQUIRED`.
 
 Só os corpos de sucesso são tipados; o envelope de erro é o mesmo em todas as rotas e é lido pelo `code`. As rotas do contrato vêm com `/v1`, que o gerador remove porque a versão já está em `EXPO_PUBLIC_API_URL`.
 
