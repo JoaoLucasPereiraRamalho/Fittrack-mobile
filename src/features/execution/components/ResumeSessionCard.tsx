@@ -11,8 +11,8 @@ export function ResumeSessionCard() {
   const running = active.data;
   if (!running) return null;
   const target = running.currentItemId
-    ? `/sessao/exercicio/${running.currentItemId}`
-    : "/sessao";
+    ? (`/sessao/exercicio/${running.currentItemId}` as const)
+    : ("/sessao" as const);
   return (
     <View
       style={{

@@ -108,6 +108,7 @@ describe("toque na notificação", () => {
     ["ACHIEVEMENTS", "/conquistas"],
     ["WORKOUTS", "/treinos"],
     ["HOME", "/inicio"],
+    ["VIDEO", "/videos"],
     ["OUTRA", "/notificacoes"],
   ])("%s abre %s", (screenName, href) => {
     expect(routeForNotification({ screen: screenName })).toBe(href);

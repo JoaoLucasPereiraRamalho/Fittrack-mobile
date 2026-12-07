@@ -87,6 +87,12 @@ jest.mock("expo-notifications", () => ({
 
 jest.mock("expo-file-system/legacy", () => ({
   FileSystemUploadType: { BINARY_CONTENT: 0, MULTIPART: 1 },
+  EncodingType: { UTF8: "utf8", Base64: "base64" },
+  cacheDirectory: "file:///cache/",
+  readAsStringAsync: jest.fn(async () => "AAAA"),
+  writeAsStringAsync: jest.fn(async () => undefined),
+  deleteAsync: jest.fn(async () => undefined),
+  getInfoAsync: jest.fn(async () => ({ exists: true, size: 1024 })),
   createUploadTask: jest.fn(
     (
       _url: string,
@@ -104,6 +110,7 @@ jest.mock("expo-file-system/legacy", () => ({
 }));
 
 jest.mock("expo-image-picker", () => ({
+  UIImagePickerControllerQualityType: { High: 0, Medium: 1, Low: 2, IFrame1280x720: 4 },
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
   launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
   requestCameraPermissionsAsync: jest.fn(async () => ({

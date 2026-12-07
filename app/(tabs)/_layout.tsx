@@ -17,6 +17,7 @@ const tabs = [
   { name: "treinos", title: "Treinos" },
   { name: "evolucao", title: "Evolução" },
   { name: "conquistas", title: "Conquistas" },
+  { name: "videos", title: "Vídeos" },
   { name: "mensagens", title: "Mensagens" },
   { name: "perfil", title: "Perfil" },
 ] as const;

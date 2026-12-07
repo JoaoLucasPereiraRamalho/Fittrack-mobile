@@ -34,7 +34,10 @@ const config: ExpoConfig = {
           "O FitTrack usa suas fotos para você enviar imagens ao seu treinador.",
         cameraPermission:
           "O FitTrack usa a câmera para você fotografar e enviar ao seu treinador.",
-        microphonePermission: false,
+        // Só no iOS: a câmera do sistema exige a descrição para gravar vídeo. No Android a gravação é
+        // do app de câmera, e o RECORD_AUDIO do próprio app continua bloqueado.
+        microphonePermission:
+          "O FitTrack usa o microfone ao gravar o vídeo do exercício para o seu treinador.",
       },
     ],
     // Envio de source maps desligado até o projeto do Sentry existir; o build não depende de token.

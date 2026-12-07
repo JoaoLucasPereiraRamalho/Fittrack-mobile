@@ -6,6 +6,10 @@ export function routeOf(notification: AppNotification): Href | null {
   switch (notification.target.screen) {
     case "WORKOUTS":
       return "/treinos";
+    case "VIDEO": {
+      const videoId = notification.target.params.videoId;
+      return videoId ? `/videos/${videoId}` : "/videos";
+    }
     default:
       return null;
   }
